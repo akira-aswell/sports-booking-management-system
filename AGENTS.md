@@ -9,6 +9,7 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 - Stack cố định: React 18 + TypeScript + Vite; Python + FastAPI + Pydantic; SQLAlchemy + Alembic; PostgreSQL 16; JWT + RBAC; Docker Compose + Nginx; pytest.
 - Phương pháp: **Brownfield Spec-Driven Development (SDD)**. Prototype đã có trước baseline đặc tả ngày 27/11/2026. Không viết lại hệ thống từ đầu hoặc mô tả sai lịch sử phát triển.
 - Repo chính thức: `https://github.com/akira-aswell/sports-booking-management-system`.
+- Prototype tham khảo: `https://github.com/lehung20306/sports-booking-management-system`. Chỉ import code từ nguồn này khi có phạm vi, dependency và sự chấp thuận rõ ràng; không coi prototype là trạng thái hiện tại của repo chính thức.
 
 ### Sprint boundaries
 
