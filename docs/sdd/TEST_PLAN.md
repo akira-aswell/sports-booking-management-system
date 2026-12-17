@@ -1,6 +1,6 @@
 # Quality engineering and acceptance plan
 
-Owner: Khoa, with feature owners. Source tests are mapped in TEST_CASES.md and ../../specs/TRACEABILITY_MATRIX.md. All test executions are pending for this package.
+Owner: Khoa, with feature owners. The [test catalog](TEST_CASES.md) defines scenarios and expected outcomes. The [traceability matrix](../../specs/TRACEABILITY_MATRIX.md) maps each case to code and results. See the [execution log](TEST_EXECUTION_LOG.md) for individual runs.
 
 ## Environments and tests
 - Unit/API behavior: pytest with existing SQLite fixtures from backend/tests/conftest.py. Verify exact test file exists and app imports before running.

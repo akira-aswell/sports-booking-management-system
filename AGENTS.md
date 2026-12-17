@@ -38,7 +38,7 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 | `docs/adr/` | Architectural Decision Records (ADR); lý do, lựa chọn khác, đánh đổi, trạng thái phê duyệt |
 | `docs/sdd/WORKFLOW.md` | Quy trình SDD và context bàn giao AI |
 | `docs/sdd/TEST_PLAN.md`, `docs/sdd/TEST_CASES.md` | Kế hoạch QA và TC theo AC |
-| `specs/TRACEABILITY_MATRIX.csv`, `specs/TRACEABILITY_MATRIX.md` | BR → UC → AC → TC → code → evidence/result |
+| `specs/TRACEABILITY_MATRIX.md` | BR → UC → AC → TC → code → evidence/result |
 | `docs/sdd/TEST_EXECUTION_LOG.md`, `docs/sdd/REVIEW_LOG.md` | Kết quả chạy thật và quyết định review |
 | `docs/sdd/SOURCE_REFERENCES.md`, `docs/sdd/SPRINT_2_INTEGRATION.md` | Nguồn prototype, dependency và kế hoạch tích hợp |
 | `docs/DEMO_AND_QA.md`, `docs/sdd/POSTGRES_VERIFICATION.md` | Runbook demo và kiểm chứng PostgreSQL |
@@ -54,7 +54,7 @@ Baseline có 7 BR, 17 UC, 76 AC/TC và 7 ADR. Đây là số liệu từ snapsho
 3. **Plan** — nêu file chính xác cần sửa, dependency, ảnh hưởng API/UI/DB, AC/TC, rủi ro, kế hoạch test/migration. Không đưa plan đã tạo vào review log như một approval.
 4. **Implement** — thay đổi nhỏ nhất đáp ứng spec đã thống nhất; giữ module, API contract, data integrity và cách viết hiện có. Không chỉnh file unrelated, không reformat toàn repo; không thay stack hoặc thêm dependency lớn khi chưa được duyệt.
 5. **Verify** — test theo AC (positive, negative, edge cases, permission, transaction); kiểm tra diff, build, migration và browser flow phù hợp. Nếu không chạy được thì ghi NOT RUN/BLOCKED kèm lý do; không tự sửa test để che lỗi.
-6. **Trace / review** — cập nhật matrix CSV và Markdown nhất quán khi có thay đổi phạm vi hoặc evidence; cập nhật tài liệu API/UI/ERD/rules, TC, log tương ứng nếu cần. PR liên kết UC/AC/TC và ADR, kết quả thực tế, reviewer và rủi ro còn lại. Chỉ merge qua quality gate hoặc ngoại lệ được người có trách nhiệm chấp thuận.
+6. **Trace / review** — cập nhật `specs/TRACEABILITY_MATRIX.md` khi có thay đổi phạm vi hoặc evidence; cập nhật tài liệu API/UI/ERD/rules, TC, log tương ứng nếu cần. PR liên kết UC/AC/TC và ADR, kết quả thực tế, reviewer và rủi ro còn lại. Chỉ merge qua quality gate hoặc ngoại lệ được người có trách nhiệm chấp thuận.
 
 ### Definition of Ready
 

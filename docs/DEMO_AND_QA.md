@@ -294,15 +294,14 @@ Use the current SDD records as the authoritative locations for evidence and trac
 - [PostgreSQL verification](sdd/POSTGRES_VERIFICATION.md)
 - [Test cases](sdd/TEST_CASES.md)
 - [Test execution log](sdd/TEST_EXECUTION_LOG.md)
-- [Traceability matrix (Markdown)](../specs/TRACEABILITY_MATRIX.md)
-- [Traceability matrix (CSV)](../specs/TRACEABILITY_MATRIX.csv)
+- [Traceability matrix](../specs/TRACEABILITY_MATRIX.md)
 - [Open decisions](../specs/OPEN_DECISIONS.md)
 
 Record actual runs and pending checks in the [test execution log](sdd/TEST_EXECUTION_LOG.md).
 
 ### Sprint 2 readiness handoff
 
-**Sprint 2 readiness: PASS (team-reported).** The team confirms that the Sprint 2 checks have been completed successfully. The table summarizes the reported handoff results. Detailed evidence, execution timestamps, tested commit SHA and formal acceptance-criteria mappings are maintained in the SDD records; those underlying records were not independently reviewed for this revision.
+**Sprint 2 readiness: PASS (team-reported).** The table summarizes rehearsal feedback. Check RUN-004 in the [execution log](sdd/TEST_EXECUTION_LOG.md) for the formal browser acceptance result.
 
 | Area | Evidence owner | Result | Evidence reference |
 | --- | --- | --- | --- |
