@@ -36,7 +36,7 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 | `specs/NON_FUNCTIONAL_REQUIREMENTS.md`, `specs/OPEN_DECISIONS.md` | Yêu cầu chất lượng, chính sách chưa chốt |
 | `specs/entities/`, `specs/diagrams/` | Entity model và sơ đồ |
 | `docs/adr/` | Architectural Decision Records (ADR); lý do, lựa chọn khác, đánh đổi, trạng thái phê duyệt |
-| `docs/sdd/WORKFLOW.md`, `docs/sdd/AI_CONTEXT.md` | Quy trình SDD và context bàn giao AI |
+| `docs/sdd/WORKFLOW.md` | Quy trình SDD và context bàn giao AI |
 | `docs/sdd/TEST_PLAN.md`, `docs/sdd/TEST_CASES.md` | Kế hoạch QA và TC theo AC |
 | `specs/TRACEABILITY_MATRIX.csv`, `specs/TRACEABILITY_MATRIX.md` | BR → UC → AC → TC → code → evidence/result |
 | `docs/sdd/TEST_EXECUTION_LOG.md`, `docs/sdd/REVIEW_LOG.md` | Kết quả chạy thật và quyết định review |
