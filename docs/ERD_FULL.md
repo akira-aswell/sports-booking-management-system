@@ -6,29 +6,30 @@ DatSan uses **PostgreSQL 16** with SQLAlchemy ORM and Alembic migrations. The cu
 
 ```mermaid
 erDiagram
-  USERS ||--o{ COURTS : owns
-  SPORTS ||--o{ COURTS : categorizes
-  COURTS ||--o{ OPERATING_HOURS : defines
-  COURTS ||--o{ MAINTENANCE_WINDOWS : has
-  USERS ||--o{ BOOKINGS : places
-  COURTS ||--o{ BOOKINGS : receives
-  BOOKINGS ||--|| PAYMENTS : has
-  USERS ||--o{ NOTIFICATIONS : receives
-  USERS ||--o{ TEAMS : captains
-  TEAMS ||--o{ TEAM_MEMBERS : contains
-  USERS ||--o{ TOURNAMENTS : organizes
-  SPORTS ||--o{ TOURNAMENTS : categorizes
-  TOURNAMENTS ||--o{ TOURNAMENT_REGISTRATIONS : accepts
-  TEAMS ||--o{ TOURNAMENT_REGISTRATIONS : submits
-  TOURNAMENTS ||--o{ MATCHES : contains
-  TEAMS ||--o{ MATCHES : competes
-  COURTS ||--o{ MATCHES : hosts
-  COURTS ||--o{ COURT_ALLOCATIONS : reserves
-  BOOKINGS ||--o| COURT_ALLOCATIONS : allocates
-  MATCHES ||--o| COURT_ALLOCATIONS : allocates
+ USERS ||--o{ COURTS : owns
+ SPORTS ||--o{ COURTS : classifies
+ COURTS ||--o{ OPERATING_HOURS : opens
+ COURTS ||--o{ MAINTENANCE_WINDOWS : closes
+ COURTS ||--o{ BOOKINGS : reserved
+ USERS ||--o{ BOOKINGS : requests
+ BOOKINGS ||--o| PAYMENTS : demo_payment
+ USERS ||--o{ NOTIFICATIONS : receives
+ COURTS ||--o{ COURT_ALLOCATIONS : occupies
+ BOOKINGS o|--o| COURT_ALLOCATIONS : booking_source
+ MATCHES o|--o| COURT_ALLOCATIONS : match_source
+ USERS ||--o{ TEAMS : captains
+ TEAMS ||--o{ TEAM_MEMBERS : includes
+ USERS ||--o{ TOURNAMENTS : organizes
+ SPORTS ||--o{ TOURNAMENTS : sport
+ TOURNAMENTS ||--o{ TOURNAMENT_REGISTRATIONS : accepts
+ TEAMS ||--o{ TOURNAMENT_REGISTRATIONS : applies
+ TOURNAMENTS ||--o{ MATCHES : contains
+ TEAMS ||--o{ MATCHES : home
+ TEAMS ||--o{ MATCHES : away
+ COURTS o|--o{ MATCHES : scheduled_at
 ```
 
-`MATCHES` references a home team and an away team; both foreign keys point to `TEAMS`. `COURT_ALLOCATIONS` has either a `booking_id` **or** a `match_id`, never both.
+The two optional source relationships on COURT_ALLOCATIONS are mutually exclusive: exactly one source must exist. The application creates one payment/allocation for each successful booking; DB relationships alone allow zero dependent rows. A match may have no court before scheduling. Migration 0002 adds nine tables to the five-table foundation; `alembic_version` is metadata, not a business entity.
 
 ## 2. Table catalog
 
@@ -38,16 +39,16 @@ erDiagram
 | `sports` | Sports catalog | `id`, unique `name`, `active` |
 | `courts` | Bookable facilities | `id`, `owner_id → users`, `sport_id → sports`, `price_per_hour`, `min_duration_minutes`, `buffer_minutes`, `active` |
 | `operating_hours` | Opening interval by weekday | `id`, `court_id → courts`, unique (`court_id`, `weekday`), `open_time`, `close_time` |
-| `maintenance_windows` | Temporary court closures | `id`, `court_id → courts`, `start_at`, `end_at` |
-| `bookings` | Player reservations | `id`, `court_id → courts`, `player_id → users`, `start_at`, `end_at`, `status`, `total_amount` |
-| `payments` | Demo-only payment state | `id`, unique `booking_id → bookings`, `amount`, `status`, `reference` |
-| `notifications` | In-app messages | `id`, `user_id → users`, `title`, `message`, `read` |
-| `teams` | Amateur teams | `id`, `captain_id → users`, `name` |
-| `team_members` | Named team members | `id`, `team_id → teams`, `name`, `jersey_number` |
-| `tournaments` | Tournament configuration | `id`, `organizer_id → users`, `sport_id → sports`, `format`, `status`, `starts_at`, `ends_at` |
+| `maintenance_windows` | Temporary court closures | `id`, `court_id → courts`, `start_at`, `end_at`, `reason` |
+| `bookings` | Player reservations | `id`, `court_id → courts`, `player_id → users`, `start_at`, `end_at`, `status`, `total_amount NUMERIC(12,2)`, `note`, `created_at` |
+| `payments` | Demo-only payment state | `id`, unique `booking_id → bookings`, `amount`, `status`, `method`, `reference`, `updated_at` |
+| `notifications` | In-app messages | `id`, `user_id → users`, `title`, `message`, `read`, `created_at` |
+| `teams` | Amateur teams | `id`, `captain_id → users`, `name`, `description` |
+| `team_members` | Named team members | `id`, `team_id → teams`, `name`, optional `jersey_number` |
+| `tournaments` | Tournament configuration | `id`, `organizer_id → users`, `sport_id → sports`, `format`, `status`, `max_teams`, `starts_at`, `ends_at`, `location` |
 | `tournament_registrations` | Team applications | `id`, `tournament_id → tournaments`, `team_id → teams`, `status` |
-| `matches` | Fixtures and scores | `id`, `tournament_id`, `home_team_id`, `away_team_id`, optional `court_id`, scores, status |
-| `court_allocations` | Unified booking/match occupancy | `id`, `court_id`, nullable `booking_id`/`match_id`, `start_at`, `end_at`, `active` |
+| `matches` | Fixtures and scores | `id`, `tournament_id`, `home_team_id`, `away_team_id`, `round_number`, `status`, optional `court_id`, times and scores |
+| `court_allocations` | Unified booking/match occupancy | `id`, `court_id`, individually unique nullable `booking_id`/`match_id`, `start_at`, `end_at`, `active` |
 
 ## 3. Scheduling integrity
 
@@ -86,6 +87,10 @@ API requests use timezone-aware ISO 8601 timestamps (for example `2026-12-02T18:
 The backend startup script applies migrations with `alembic upgrade head` before optionally loading sample data. Do **not** delete the `0001_initial` migration just because it was created during the first development stage: `0002_complete` depends on it.
 
 ## 6. Inspecting the schema
+
+Preserve applied revisions. On a disposable database, test migration from an empty schema and compare `alembic current` with `alembic heads`. Check foreign keys and delete actions against [ORM models](../backend/app/models.py) and [migration 0002](../backend/alembic/versions/0002_complete.py).
+
+Use the [PostgreSQL runbook](sdd/POSTGRES_VERIFICATION.md) and [invariant queries](sdd/DB_VERIFICATION.sql) to verify the single-source and exclusion constraints, check for active overlaps and exercise concurrent requests on a free slot. Check that a failed reschedule preserves the booking, payment and allocation. Review [scheduling](../backend/app/services/scheduling.py), [bookings](../backend/app/api/bookings.py) and [courts](../backend/app/api/courts.py) alongside the [domain model](../specs/entities/ENTITY_MODEL.md).
 
 ```bash
 docker compose exec db psql -U datsan -d datsan -c '\dt'

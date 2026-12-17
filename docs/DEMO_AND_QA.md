@@ -298,7 +298,7 @@ Use the current SDD records as the authoritative locations for evidence and trac
 - [Traceability matrix (CSV)](../specs/TRACEABILITY_MATRIX.csv)
 - [Open decisions](../specs/OPEN_DECISIONS.md)
 
-The consolidated `docs/TEST_RESULTS.md` is planned for a later milestone. Do not rely on it as an existing evidence record before it is integrated.
+Record actual runs and pending checks in the [test execution log](sdd/TEST_EXECUTION_LOG.md).
 
 ### Sprint 2 readiness handoff
 

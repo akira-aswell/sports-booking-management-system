@@ -1,6 +1,6 @@
 # Domain entity model
 
-A domain model explains business concepts before storage details. The physical schema is documented in [database design](../../docs/sdd/DATABASE_DESIGN.md). All proposed ownership assignments are subject to team review.
+A domain model explains business concepts before storage details. The physical schema is documented in [database design](../../docs/ERD_FULL.md). All proposed ownership assignments are subject to team review.
 
 | Entity | Business meaning | Relationships / lifecycle | Sprint |
 |---|---|---|---|

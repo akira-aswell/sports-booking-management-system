@@ -5,7 +5,7 @@ Dates are targets from 28 November 2026 onward, not actual commits. Keep existin
 | Date | Owner | Deliverable / paths | Suggested commit (only after actual review/change) |
 |---|---|---|---|
 | 28/11 | Khánh + Khoa | specs/README.md, PROJECT_SCOPE.md, business-requirements/, user-stories/ | docs: establish retrospective SDD baseline |
-| 29/11 | Hùng | specs/entities/, DATABASE_RULES.md, diagrams/ERD.md, docs/sdd/DATABASE_DESIGN.md, ADR-001/004 | docs(UC-007): document database and allocation rules |
+| 29/11 | Hùng | specs/entities/, DATABASE_RULES.md, docs/ERD_FULL.md, ADR-001/004 | docs(UC-007): document database and allocation rules |
 | 29/11 | Vinh | specs/UI_SPECIFICATIONS.md, review UC-003/006/011, integrate notifications UI | docs: review user flows and UI acceptance criteria |
 | 30/11 | Vũ | UC-004/005/007/008/009/012/013, BUSINESS_RULES.md | docs(UC-009): review booking lifecycle rules |
 | 30/11 | Tuấn | UC-001/002/010/011/014/015, API_CONTRACTS.md, ADR-002/005/006/007 | docs: review API and security contracts |

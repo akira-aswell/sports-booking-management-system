@@ -85,4 +85,4 @@ Notifications are stored in PostgreSQL and displayed in the application; there i
 
 ## 7. What the demonstration does not provide
 
-Real-money payments, verified real-world court inventory, public organizer/admin sign-up, map/geolocation discovery, image uploads, password reset, and production-grade account security are outside the current implementation. See [Limitations and deployment](LIMITATIONS_AND_DEPLOY.md).
+Real-money payments, verified real-world court inventory, public organizer/admin sign-up, map/geolocation discovery, image uploads, password reset, and production-grade account security are outside the current implementation. See [project scope](../specs/PROJECT_SCOPE.md) and [local deployment](SYSTEM_ARCHITECTURE.md).

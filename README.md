@@ -52,7 +52,7 @@ Navigation and API access are restricted according to the authenticated user's r
 | **Authentication** | JWT bearer tokens and password hashing | Login, user identity, role-based access control |
 | **Database** | PostgreSQL 16, Alembic | Relational data, migrations, transaction safety, scheduling constraints |
 | **Deployment** | Docker, Docker Compose, Nginx | Reproducible local stack; static frontend served by Nginx |
-| **Quality assurance** | pytest, FastAPI TestClient, GitHub Actions, concurrency-test script | API regression tests, build checks, overlapping-booking verification |
+| **Quality assurance** | pytest, FastAPI TestClient, concurrency-test script | API regression tests, build checks, overlapping-booking verification |
 
 ### System architecture
 
@@ -133,7 +133,6 @@ DatSan_Fullstack/
 ├── docs/                      # ERD, API reference, QA, limitations, test notes
 ├── postman/                   # API request collection
 ├── scripts/                   # PostgreSQL concurrency-test utility
-├── .github/workflows/ci.yml  # Backend and frontend CI checks
 ├── compose.yaml              # Local multi-container environment
 ├── .env.example              # Development configuration template
 └── README.md
@@ -225,7 +224,7 @@ python scripts/verify_pg_concurrency.py --court 1 --workers 50
 
 The script creates test data in the local development database. It expects one successful booking and conflicting requests to be rejected when the selected slot is initially available. The included automated backend tests use SQLite for isolated API tests; the separate PostgreSQL test is needed to verify database-specific concurrency behavior.
 
-The repository also contains a GitHub Actions workflow for backend tests, migration checks, and a frontend build.
+See the [test plan](docs/sdd/TEST_PLAN.md) for regression coverage and the [PostgreSQL runbook](docs/sdd/POSTGRES_VERIFICATION.md) for database checks.
 
 ## 10. Documentation
 
@@ -234,8 +233,9 @@ The repository also contains a GitHub Actions workflow for backend tests, migrat
 | [`docs/ERD_FULL.md`](docs/ERD_FULL.md) | Data model and constraints |
 | [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) | REST endpoints and business flows |
 | [`docs/DEMO_AND_QA.md`](docs/DEMO_AND_QA.md) | Demo scenarios and acceptance testing |
-| [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) | Recorded verification and remaining checks |
-| [`docs/LIMITATIONS_AND_DEPLOY.md`](docs/LIMITATIONS_AND_DEPLOY.md) | Current limitations and deployment considerations |
+| [`docs/sdd/TEST_EXECUTION_LOG.md`](docs/sdd/TEST_EXECUTION_LOG.md) | Recorded verification and remaining checks |
+| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Components, integration scope and local deployment |
+| [Project scope](specs/PROJECT_SCOPE.md) | Actors and limitations |
 | [`docs/POSTGRES_DEMO_QUERIES.sql`](docs/POSTGRES_DEMO_QUERIES.sql) | Example SQL queries for inspecting demo data |
 
 ## 11. Limitations and project status
