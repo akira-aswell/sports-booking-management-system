@@ -55,3 +55,17 @@ TC marked PASS in traceability from these runs (only where the test asserts the 
 - **Overlapping allocation pairs:** 0
 - **Result:** PASS
 - **Evidence:** `D:\Hung Le\Subject\SE\DatSan_QA_Evidence\`
+
+## Sprint 3 regression — 2026-12-19 (Khoa, scheduled 2026-12-18)
+
+Base akira-aswell/main at ae9caa6, local branch test/s3-regression. Added test_fullstack.py and test_knockout.py from lehung20306/sports-booking-management-system at 00b9406 under backend/tests. Existing suites retained.
+
+From backend on Windows, run `.\.venv\Scripts\python.exe -m pytest -q -ra --tb=short` with the in-memory SQLite fixture. **FAIL** — 7 passed, 3 failed, 1 Starlette deprecation warning in 5.16 s. All six existing tests and the new booking flow passed.
+
+| Failed assertion | Request | Expected | Observed |
+| --- | --- | --- | --- |
+| test_fullstack.py line 60 | GET /api/admin/overview as player | 403 | 404 |
+| test_fullstack.py line 76 | POST /api/tournaments | 201 | 404 |
+| test_knockout.py line 17 | POST /api/tournaments | 201 | 404 |
+
+Backend integration issue for Tuấn — app/main.py omits admin and tournaments (including teams). Later assertions in the three affected tests were not reached. Registering both routers under /api in memory before pytest.main produced 10 passed, 2 warnings in 5.21 s for diagnosis only. Rerun the standard command after integration before marking these cases passed. No PostgreSQL, browser or CI run in this session.
