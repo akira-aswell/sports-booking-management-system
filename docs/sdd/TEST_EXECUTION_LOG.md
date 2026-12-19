@@ -1,8 +1,8 @@
 # Test execution and evidence log
 
-Status: PARTIAL / SPRINT 3 INTEGRATION BLOCKED. Historical RUN-001–003 are retained. RUN-004 remains NOT RUN. RUN-005 was executed on 2026-12-19: Sprint 1/2 regression passed, PostgreSQL shared-allocation checks passed, and the isolated tournament router passed its exercised scenarios. Integrated Sprint 3 acceptance remains blocked because the official main entrypoint does not mount tournament routes.
+Status: PARTIAL / SPRINT 3 INTEGRATION BLOCKED. Historical RUN-001–003 are retained; RUN-004 remains NOT RUN. Sprint 3 regression (Khoa) and the latest main regression (RUN-006) failed because the admin and tournament routers are not mounted. RUN-005A–D record Hùng's earlier allocation evidence; the isolated PostgreSQL checks passed within their stated scope.
 
-Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/002). PostgreSQL version: 16.16 (RUN-003). Migration revision: `0002_complete` (RUN-003); RUN-001/002 use SQLite `create_all` fixtures. RUN-005: main commit `ae9caa6b2d74bb67b63ac27c2371a1fd1c6cf190`, PostgreSQL 16.2, migration `0002_complete`. Runner/date: see each run.
+Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/002). PostgreSQL version: 16.16 (RUN-003). Migration revision: `0002_complete` (RUN-003); RUN-001/002 use SQLite `create_all` fixtures. RUN-005A–D: commit `ae9caa6b2d74bb67b63ac27c2371a1fd1c6cf190`, PostgreSQL 16.2 for allocation checks. RUN-006: commit `b86d37bab5b2b1e21cf33b9cd7ee89052c1e9d8f` (SQLite). Runner/date: see each run.
 
 | Run ID | TC IDs or suite | Actual result | Evidence link | Defect / notes |
 |---|---|---|---|---|
@@ -10,13 +10,15 @@ Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/
 | RUN-002 | Sprint 2 API lifecycle (`backend/tests/test_sprint2_integration.py`, 2 tests) | PASS | pytest output in section RUN-002 below | SQLite fixture, not PostgreSQL; TC-011-03 partial |
 | RUN-003 | PostgreSQL concurrency | PASS | Local evidence: D:\DatSan_QA_Evidence\ | 1 HTTP 201, 49 HTTP 409; 0 overlapping allocation pairs |
 | RUN-004 | Browser Sprint 2 acceptance | NOT RUN | — | — |
+| Sprint 3 regression (Khoa) | Added fullstack and knockout tests | FAIL | Khoa's regression section below | 7 passed, 3 failed; missing admin and tournament routers |
 | RUN-005A | Sprint 1/2 regression on current main | PASS | 6 pytest tests passed; output below | SQLite fixtures; not Sprint 3 proof |
 | RUN-005B | UC-014 route integration and TC-014-03 booking against a scheduled match fixture | PARTIAL / BLOCKED | Actual HTTP and SQL results below | Booking protection passes; tournament routes return 404 on main |
 | RUN-005C | UC-014 allocation, lifecycle, fixtures and team conflict checks | PASS — isolated router only | PostgreSQL 16.2 probe results below | Not official main integration acceptance |
 | RUN-005D | DB-05/06/07/08/09/10 PostgreSQL allocation invariants | PASS — exercised scenarios | SQLSTATE 23P01; invariant checks below | Local PostgreSQL; no Docker/browser acceptance |
+| RUN-006 | Full regression on main after PR #33 | FAIL | RUN-006 below | 7 passed, 3 failed, 2 warnings |
 
 ## Gate decisions
-Development gate: Pending. QA gate: Pending / Sprint 3 integrated acceptance blocked (RUN-005B). Review and approvals: Pending.
+Development gate: Pending. QA gate: Pending / Sprint 3 integrated acceptance blocked. Review and approvals: Pending. Isolated-router PostgreSQL results do not establish full integration acceptance.
 
 ## RUN-001 / RUN-002 — Backend API regression (pytest)
 
@@ -25,6 +27,7 @@ Development gate: Pending. QA gate: Pending / Sprint 3 integrated acceptance blo
 - **Commit:** `77782b0` (main after PR #25)
 - **Environment:** Windows 11, Python 3.12.0, pytest 9.2.0, `backend/.venv` from `requirements-dev.txt`
 - **Database:** SQLite fixture from `backend/tests/conftest.py` (not PostgreSQL; no Docker)
+- **Command:** `cd backend; .\.venv\Scripts\python.exe -m pytest -v`
 - **Result:** 6 passed, 1 warning (StarletteDeprecationWarning about `httpx` in `starlette.testclient`; does not affect results)
 
 ```
@@ -58,7 +61,21 @@ TC marked PASS in traceability from these runs (only where the test asserts the 
 - **Result:** PASS
 - **Evidence:** `D:\Hung Le\Subject\SE\DatSan_QA_Evidence\`
 
-## RUN-005 — Sprint 3 allocation verification (UC-014)
+## Sprint 3 regression — 2026-12-19 (Khoa, scheduled 2026-12-18)
+
+Base akira-aswell/main at ae9caa6, local branch test/s3-regression. Added test_fullstack.py and test_knockout.py from lehung20306/sports-booking-management-system at 00b9406 under backend/tests. Existing suites retained.
+
+From backend on Windows, run `.\.venv\Scripts\python.exe -m pytest -q -ra --tb=short` with the in-memory SQLite fixture. **FAIL** — 7 passed, 3 failed, 1 Starlette deprecation warning in 5.16 s. All six existing tests and the new booking flow passed.
+
+| Failed assertion | Request | Expected | Observed |
+| --- | --- | --- | --- |
+| test_fullstack.py line 60 | GET /api/admin/overview as player | 403 | 404 |
+| test_fullstack.py line 76 | POST /api/tournaments | 201 | 404 |
+| test_knockout.py line 17 | POST /api/tournaments | 201 | 404 |
+
+Backend integration issue for Tuấn — app/main.py omits admin and tournaments (including teams). Later assertions in the three affected tests were not reached. Registering both routers under /api in memory before pytest.main produced 10 passed, 2 warnings in 5.21 s for diagnosis only. Rerun the standard command after integration before marking these cases passed. No PostgreSQL, browser or CI run in this session.
+
+## RUN-005A–D — Sprint 3 allocation verification (UC-014)
 
 - **Owner:** Le Manh Hung (Database).
 - **Execution:** AI-assisted automated local QA, requested by Hùng; no manual tester or reviewer sign-off is claimed.
@@ -84,7 +101,7 @@ tests/test_sprint2_integration.py::test_UC009_reschedule_releases_original_slot 
 6 passed, 2 warnings in 2.81s
 ```
 
-Warnings: pytest CallSpec2 alias deprecation (AnyIO plugin), Starlette TestClient httpx deprecation. No existing regression test failed. At this revision, the only tracked test suites are `test_sprint1.py` and `test_sprint2_integration.py`; `test_fullstack.py` and `test_knockout.py` are not present. Thus the full Sprint 3 regression suite has not been run.
+Warnings: pytest CallSpec2 alias deprecation (AnyIO plugin), Starlette TestClient httpx deprecation. No existing regression test failed. At this recorded revision (before PR #33), the only tracked test suites are `test_sprint1.py` and `test_sprint2_integration.py`; `test_fullstack.py` and `test_knockout.py` are not present. Thus the full Sprint 3 regression suite has not been run.
 
 ### RUN-005B — Official main: route availability and booking against match fixture
 
@@ -160,8 +177,26 @@ Allocation totals: 9 total, 6 active, 6 booking-source and 3 match-source. Both 
 | Item | Status | Observation |
 |---|---|---|
 | Integrated Sprint 3 acceptance | BLOCKED | Tournament router is not mounted in `backend/app/main.py`; HTTP 404 on main |
-| Full Sprint 3 regression | NOT RUN | Fullstack and knockout suites unavailable on the tested revision |
+| Full Sprint 3 regression | NOT RUN in RUN-005 | Fullstack and knockout suites unavailable on ae9caa6; later executed in RUN-006 |
 | Docker Compose and browser end-to-end | NOT RUN | Local API and database evidence only |
 | 50-worker concurrency | NOT RUN in RUN-005 | Historical RUN-003 retained; RUN-005 mixed races used 2 workers each |
 | Cross-tournament conflict and unresolved scheduling policies | NOT RUN | Outside this run's approved scope |
 | Team review and acceptance | PENDING | No reviewer sign-off recorded |
+
+## RUN-006 — Regression on updated main after PR #33
+
+- **Date:** 2026-12-19 (Asia/Ho_Chi_Minh).
+- **Commit:** `b86d37bab5b2b1e21cf33b9cd7ee89052c1e9d8f` (main, merge PR #33 from test/s3-regression).
+- **Execution:** AI-assisted automated recheck for Hùng; no reviewer approval claimed.
+- **Environment:** Linux, Python 3.12.16, pytest 9.2.0, existing SQLite test fixture.
+- **Result:** FAIL — 7 passed, 3 failed, 2 warnings in 4.50 s; exit code 1.
+
+| Failed test | Expected | Observed |
+|---|---|---|
+| test_fullstack.py::test_permissions_admin_and_maintenance (line 60) | 403 for unauthorized admin overview | 404 |
+| test_fullstack.py::test_tournament_registration_fixture_scores_and_slot_conflict (line 76) | 201 for tournament creation | 404 |
+| test_knockout.py::test_knockout_creates_final_and_completes (line 17) | 201 for tournament creation | 404 |
+
+Main still omits the admin and tournament routers. Results match Khoa's findings. All six existing regression tests and the new booking workflow test passed. The remaining assertions in the three failed tests were not reached. Two non-fatal deprecation warnings concerned AnyIO's pytest CallSpec2 alias and Starlette's TestClient httpx use.
+
+PostgreSQL was not rerun on this revision. The RUN-005 PostgreSQL evidence remains tied to ae9caa6, not b86d37b. The code diff between these two revisions adds test_fullstack.py and test_knockout.py and updates this log and the traceability matrix; no backend application or migration code changed. Full Sprint 3 integration remains blocked.
