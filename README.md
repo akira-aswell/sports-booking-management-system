@@ -1,10 +1,10 @@
-> **Integration status:** This repository is being integrated from the existing DatSan prototype. The Sprint 2 candidate exposes accounts, sports, courts, reservations, simulated payments and notifications. Team/tournament and full Admin features are planned for Sprint 3; the combined migration already includes their tables. The full-project descriptions below are target scope, not acceptance evidence. See [SDD](specs/README.md) and [Sprint 2 integration](docs/sdd/SPRINT_2_INTEGRATION.md). Verify Docker, PostgreSQL and browser tests locally before claiming completion.
-
 # DatSân — Sports Booking & Amateur Tournament Management System
 
 **DatSân** is a full-stack web application developed as a Software Engineering course project. It brings together sports facility discovery and reservation, facility-owner operations, and amateur tournament management in a single role-based platform.
 
 The repository contains the React user interface, FastAPI REST backend, PostgreSQL database schema, database migrations, automated tests, Docker configuration, and sample data for demonstration.
+
+> **Sprint 3 is integrated on `main`. Team review is pending.** [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36) restored FastAPI router registration, React routes and navigation, and the demo seed from ZIP B. The application now includes teams, tournament registration, fixtures, scheduling, results and standings (UC-012–015), plus the Admin dashboard and account controls (UC-017). See the [verification summary](#11-limitations-and-project-status) and [review log](docs/sdd/REVIEW_LOG.md).
 
 > **Project scope:** An educational, locally deployable demonstration. Payments are simulated and do **not** transfer real money. The included venues, users, and bookings are fictional sample data. This version is not production-ready.
 
@@ -132,7 +132,7 @@ DatSan_Fullstack/
 │   └── Dockerfile
 ├── docs/                      # ERD, API reference, QA, limitations, test notes
 ├── postman/                   # API request collection
-├── scripts/                   # PostgreSQL concurrency-test utility
+├── scripts/                   # Local health check and PostgreSQL concurrency test
 ├── compose.yaml              # Local multi-container environment
 ├── .env.example              # Development configuration template
 └── README.md
@@ -177,7 +177,13 @@ docker compose up --build -d
 docker compose ps
 ```
 
-On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp -n`.
+On Windows, run these PowerShell commands from the repository root. The [health check](scripts/healthcheck.ps1) lists the Compose services and queries the API. Open the web application separately to check the UI.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up --build -d
+.\scripts\healthcheck.ps1
+```
 
 | Service | Local address |
 | --- | --- |
@@ -228,12 +234,18 @@ See the [test plan](docs/sdd/TEST_PLAN.md) for regression coverage and the [Post
 
 ## 10. Documentation
 
+The team reconstructed the [Brownfield SDD baseline](specs/README.md) from the existing prototype on 27 November 2026. The [Sprint 2 integration notes](docs/sdd/SPRINT_2_INTEGRATION.md) describe that earlier milestone.
+
 | Document | Contents |
 | --- | --- |
 | [`docs/ERD_FULL.md`](docs/ERD_FULL.md) | Data model and constraints |
 | [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) | REST endpoints and business flows |
-| [`docs/DEMO_AND_QA.md`](docs/DEMO_AND_QA.md) | Demo scenarios and acceptance testing |
+| [`docs/DEMO_AND_QA.md`](docs/DEMO_AND_QA.md) | Demo checklist with Sprint 2 rehearsal results |
+| [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) | Sprint 3 regression results, reproduction steps and known issues |
 | [`docs/sdd/TEST_EXECUTION_LOG.md`](docs/sdd/TEST_EXECUTION_LOG.md) | Recorded verification and remaining checks |
+| [Traceability matrix](specs/TRACEABILITY_MATRIX.md) | Evidence for each acceptance criterion and test case |
+| [Open decisions](specs/OPEN_DECISIONS.md) and [review log](docs/sdd/REVIEW_LOG.md) | Policy questions, proposed decisions and review status |
+| [Limitations and deployment](docs/LIMITATIONS_AND_DEPLOY.md) | Demo boundaries, local data and operational risks |
 | [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Components, integration scope and local deployment |
 | [Project scope](specs/PROJECT_SCOPE.md) | Actors and limitations |
 | [`docs/POSTGRES_DEMO_QUERIES.sql`](docs/POSTGRES_DEMO_QUERIES.sql) | Example SQL queries for inspecting demo data |
@@ -242,7 +254,12 @@ See the [test plan](docs/sdd/TEST_PLAN.md) for regression coverage and the [Post
 
 This repository is intended for academic demonstration and local testing. It does **not** integrate a real payment gateway, bank verification, automated refunds, external email/SMS notifications, verified facility-provider data, or production-grade authentication hardening. The sample locations are fictional and should not be interpreted as live facility availability.
 
-The project includes backend tests, a PostgreSQL concurrency-check script, and a Docker Compose setup. A successful container build/start has been observed on a development Ubuntu machine; **complete browser-based acceptance testing, PostgreSQL concurrency verification, and security review are still required before any production deployment**.
+**Verification on 22 December 2026**
+
+- [GitHub Actions #6](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/50966503667) passed on `37b2bca`. [Run #10](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/51009143201) passed on `7380a10` after the QA documentation updates. The [workflow](.github/workflows/ci.yml) runs pytest, Alembic on SQLite and the frontend build.
+- [RUN-007](docs/sdd/TEST_EXECUTION_LOG.md#run-007) on `37b2bca` reports 10 passing backend tests, Chromium scenarios A11–A17 with API and SQL checks, and PostgreSQL 16.16 verification. Of 50 simultaneous booking requests, one returned 201 and 49 returned 409. SQL found one active allocation for the slot and zero overlapping pairs.
+
+**Before the demo**, rehearse the selected revision through Compose and Nginx. RUN-007 served the UI directly through Uvicorn. The Sprint 2 browser run (RUN-004) remains marked NOT RUN. The team still needs to review the stale add-member response, the database constraint lookup and the [open decisions](specs/OPEN_DECISIONS.md) before deciding on acceptance.
 
 ---
 
