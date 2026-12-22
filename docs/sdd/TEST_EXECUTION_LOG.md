@@ -1,6 +1,6 @@
 # Test execution and evidence log
 
-Status: PARTIAL / SPRINT 3 INTEGRATION BLOCKED. Historical RUN-001–003 are retained; RUN-004 remains NOT RUN. Sprint 3 regression (Khoa) and the latest main regression (RUN-006) failed because the admin and tournament routers are not mounted. RUN-005A–D record Hùng's earlier allocation evidence; the isolated PostgreSQL checks passed within their stated scope.
+**Current status.** The [22 December regression](#run-007) passed after the Sprint 3 router integration. RUN-006 documents the earlier failure on `b86d37b`. The team roster response and the constraint inventory query still need review. RUN-004 remains NOT RUN.
 
 Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/002). PostgreSQL version: 16.16 (RUN-003). Migration revision: `0002_complete` (RUN-003); RUN-001/002 use SQLite `create_all` fixtures. RUN-005A–D: commit `ae9caa6b2d74bb67b63ac27c2371a1fd1c6cf190`, PostgreSQL 16.2 for allocation checks. RUN-006: commit `b86d37bab5b2b1e21cf33b9cd7ee89052c1e9d8f` (SQLite). Runner/date: see each run.
 
@@ -16,9 +16,10 @@ Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/
 | RUN-005C | UC-014 allocation, lifecycle, fixtures and team conflict checks | PASS — isolated router only | PostgreSQL 16.2 probe results below | Not official main integration acceptance |
 | RUN-005D | DB-05/06/07/08/09/10 PostgreSQL allocation invariants | PASS — exercised scenarios | SQLSTATE 23P01; invariant checks below | Local PostgreSQL; no Docker/browser acceptance |
 | RUN-006 | Full regression on main after PR #33 | FAIL | RUN-006 below | 7 passed, 3 failed, 2 warnings |
+| RUN-007 | Integrated Sprint 1–3 regression, A11–A17 and PostgreSQL checks | PASS within the tested scope | [22 December evidence](#run-007) | Stale member response and constraint lookup need review |
 
 ## Gate decisions
-Development gate: Pending. QA gate: Pending / Sprint 3 integrated acceptance blocked. Review and approvals: Pending. Isolated-router PostgreSQL results do not establish full integration acceptance.
+Development and QA decisions remain pending. RUN-007 supersedes the router blocker observed in RUN-005 and RUN-006. No reviewer approval is recorded here.
 
 ## RUN-001 / RUN-002 — Backend API regression (pytest)
 
@@ -200,3 +201,52 @@ Allocation totals: 9 total, 6 active, 6 booking-source and 3 match-source. Both 
 Main still omits the admin and tournament routers. Results match Khoa's findings. All six existing regression tests and the new booking workflow test passed. The remaining assertions in the three failed tests were not reached. Two non-fatal deprecation warnings concerned AnyIO's pytest CallSpec2 alias and Starlette's TestClient httpx use.
 
 PostgreSQL was not rerun on this revision. The RUN-005 PostgreSQL evidence remains tied to ae9caa6, not b86d37b. The code diff between these two revisions adds test_fullstack.py and test_knockout.py and updates this log and the traceability matrix; no backend application or migration code changed. Full Sprint 3 integration remains blocked.
+
+## RUN-007
+
+**Sprint 3 integrated regression, 22 December 2026, Asia/Ho_Chi_Minh.** Khoa owns this QA run. Automated tests used a clean export of [37b2bca](https://github.com/akira-aswell/sports-booking-management-system/commit/37b2bcaf5dfbcd31c4242b44f010f715a66f57a6) after [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36). The application registered both routers without test overrides. The three failures from RUN-006 did not recur. Approval is pending.
+
+### Environments and scope
+
+- On Windows with Python 3.12.0, `python -m pytest -q --tb=no -rA` ran the four backend test files against SQLite. The 4 Sprint 1, 2 Sprint 2, 3 fullstack and 1 knockout tests passed in 23.56 s. The one warning was a Starlette TestClient deprecation.
+- [CI run 6](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/50966503667) checked out the same SHA. The backend passed 10 tests in 4.21 s and migrated SQLite through `0002_complete`. TypeScript and Vite passed on Node 22. The local build used Node 20.17.0 and Vite 5.4.21.
+- Playwright 1.58.2 drove headless Chromium 159.0.8154.6 against the built React UI. Uvicorn served FastAPI and the static assets on loopback. The integration database ran in an isolated PostgreSQL 16.16 container with demo seed and disposable accounts. This setup bypassed the Compose gateway.
+- A11–A17 below mix browser actions with direct HTTP and SQL assertions where the UI cannot demonstrate the result. The [matrix](../../specs/TRACEABILITY_MATRIX.md) records the observed result for each of 76 catalog cases. These are distinct from the 10 pytest functions. Supplemental probes ran outside the checked-in suite. RUN-004 remains unexecuted.
+
+### Browser acceptance
+
+| Check | Actor and action | Observed | Result |
+| --- | --- | --- | --- |
+| A11 | Captain created QA Atlas and added QA Linh | POST team 201, POST member 200. GET and the team card displayed one member after the UI fetched the roster again. See the response issue below. | PASS |
+| A12 | Organizer created round-robin and knockout events. Captain registered four teams in each. | Each event returned 201 and OPEN. Both pages showed four pending registrations. | PASS |
+| A13 | Organizer approved each team and generated fixtures | Four approvals per event. Six round-robin matches and two knockout semifinals appeared. | PASS |
+| A14 | Organizer assigned the first round-robin match to court 10 at 08:00 on 30 December, UTC+07 | Match scheduled. Availability showed the slot occupied. Booking over it, scheduling over an existing booking, and scheduling a second match on the same court returned 409. A simultaneous match for the same team on court 5 also returned 409. | PASS |
+| A15 | Organizer entered 3–1, 1–0 and 1–1 | UI and API agreed on points and goal difference. Atlas led Comet with 4 points each and differences of +2 and +1. Additional score edits via API tested the remaining tie-breaks. | PASS |
+| A16 | Organizer scheduled both semifinals and the final | A 2–0 and a 0–3 result advanced the two winning teams to match 15. Its 2–1 result displayed the finished state and the API returned COMPLETED. | PASS |
+| A17 | Admin opened the dashboard and locked a disposable player | The dashboard count matched 12 users. The player session worked before locking. The existing session and a fresh login both returned 401 afterward. | PASS |
+
+### PostgreSQL and API evidence
+
+The database migrated from empty through `0001_initial` to `0002_complete`. The catalog contained `btree_gist` and `no_active_allocation_overlap`. The 50-worker test ran on a fresh slot before creating additional fixtures. Reproduction requires a free future slot on a disposable demo database.
+
+```text
+python scripts/verify_pg_concurrency.py --base http://127.0.0.1:<local-port>/api --court 10 --workers 50 --date 2026-12-30
+HTTP counts: {201: 1, 409: 49} Booking IDs: [9]
+```
+
+SQL counted one active allocation for booking 9 on court 10 from 18:00 to 19:00 UTC+07. It remained active after the overlapping maintenance request returned 409. The [database verification queries](DB_VERIFICATION.sql) returned zero rows in all six exception checks, including active overlaps, invalid source or period, court mismatches, allocations for rejected or cancelled bookings, and bookings missing payment or allocation. Cancelling tournament 3 released all three scheduled slots. SQL found zero active allocations for its matches.
+
+| Catalog area | Additional observations on this revision |
+| --- | --- |
+| TC-001–004 and TC-016 | Registration rejected a privileged role and duplicate email without creating extra users. Inactive courts and sports disappeared from search. Creating a court with an inactive sport returned 422 and did not increase the owner's court count. |
+| TC-005–007 | Two replacements each returned seven unique weekdays. Conflicting closing hours returned 409 and preserved the schedule. Invalid time requests returned 422. Maintenance and outside-hours requests returned 409. The new player's list stayed empty. Ninety minutes at 200000 per hour cost 300000.00. |
+| TC-008–011 | Rejection freed the slot. Moving a booking to a taken slot or moving after submission or payment returned 409 and preserved the original reservation. A confirmed fixture starting 15 minutes before the check could not be cancelled. A foreign notification update returned 404 and the read flag stayed false. |
+| TC-012–014 | Changing only the case of a member name returned 409. Member 41 returned 409 with 40 retained. An unrelated organizer received 403. Capacity and closed registration both returned 409. An invalid knockout field of three approved teams returned 422 with zero matches. |
+| TC-015 | A tied knockout score returned 422. Editing a semifinal after the final existed returned 409. With equal points and goal difference, Comet ranked above Atlas on goals scored (2 vs 1). With both at 2 goals, Atlas ranked first by name. |
+| TC-017 | Anonymous, player and admin overview requests returned 401, 403 and 200. An attempted admin self-lock returned 409. |
+
+### Review notes
+
+- **Team response.** On an empty team the member POST returned a list of length 0. An immediate GET returned length 1. A11 checks what the captain sees, and TC-012-01 checks the two response codes. Both passed. The POST representation remains stale. Tuấn should review it before consumers rely on the returned roster.
+- **Constraint inventory.** The exact-name query in `DB_VERIFICATION.sql` found only the exclusion constraint. A separate `pg_constraint` lookup by table and type found four check constraints with prefixed names, including `ck_court_allocations_ck_allocation_single_source`. Hùng should verify the name filter. No migration was edited.
+- Khánh and the feature owners still need to decide the QA gate. This execution records evidence and does not grant approval.
