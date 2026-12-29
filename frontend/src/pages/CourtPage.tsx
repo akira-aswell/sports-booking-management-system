@@ -2,7 +2,7 @@ import { ArrowLeft, CalendarDays, Clock3, Info, MapPin, ShieldCheck, Wallet, Wre
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { dateVietnam, money, request, shortTime, tomorrowVietnam } from '../api'
+import { ApiError, dateVietnam, money, request, shortTime, tomorrowVietnam } from '../api'
 import type { Availability, CourtDetail } from '../types'
 import { ErrorNotice, Loading } from '../components/Ui'
 
@@ -12,6 +12,7 @@ export function CourtPage() {
   const { id } = useParams()
   const { token, user } = useAuth()
   const [chosen, setChosen] = useState<{start_at:string;end_at:string}|null>(null)
+  const [bookingError, setBookingError] = useState<string | null>(null)
   const [bookingBusy,setBookingBusy] = useState(false)
   const [booked,setBooked] = useState<number|null>(null)
   const [note,setNote] = useState('')
@@ -25,23 +26,43 @@ export function CourtPage() {
   const [slotLoading, setSlotLoading] = useState(true)
 
   useEffect(() => {
-    setLoading(true); setError(null)
-    request<CourtDetail>(`/courts/${id}`).then(c => { setCourt(c); setDuration(c.min_duration_minutes) }).catch(e => setError(e.message)).finally(() => setLoading(false))
+    let current = true
+    setLoading(true); setError(null); setCourt(null)
+    request<CourtDetail>(`/courts/${id}`)
+      .then(c => { if (current) { setCourt(c); setDuration(c.min_duration_minutes) } })
+      .catch(e => { if (current) setError(e.message) })
+      .finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
   }, [id])
   useEffect(() => {
-    if (!court) return
-    setChosen(null);setSlotLoading(true); setError(null)
+    if (!court || court.id !== Number(id)) return
+    let current = true
+    setChosen(null);setSlotLoading(true);setAvailability(null);setError(null)
     request<Availability>(`/courts/${id}/availability?date=${date}&duration_minutes=${duration}`)
-      .then(setAvailability).catch(e => setError(e.message)).finally(() => setSlotLoading(false))
+      .then(slots => { if (current) setAvailability(slots) })
+      .catch(e => { if (current) setError(e.message) })
+      .finally(() => { if (current) setSlotLoading(false) })
+    return () => { current = false }
   }, [id, date, duration, court, reload])
+
+  useEffect(() => {
+    setBookingError(null)
+    setBooked(null)
+  }, [id, date, duration])
 
   async function book() {
     if (!chosen || !court || !token) return
-    setBookingBusy(true);setError(null);setBooked(null)
+    setBookingBusy(true);setBookingError(null);setBooked(null)
     try {
       const data = await request<{id:number}>('/bookings', {method:'POST',body:JSON.stringify({...chosen,court_id:court.id,note})}, token)
       setBooked(data.id);setChosen(null);setReload(n=>n+1)
-    } catch(e){setError(e instanceof Error?e.message:'Không thể tạo đơn đặt sân')}
+    } catch (e) {
+      setBookingError(e instanceof Error ? e.message : 'Không thể tạo đơn đặt sân')
+      if (e instanceof ApiError && e.status === 409) {
+        setChosen(null)
+        setReload(n => n + 1)
+      }
+    }
     finally {setBookingBusy(false)}
   }
 
@@ -58,7 +79,9 @@ export function CourtPage() {
     <aside className="surface slot-panel"><div className="slot-title"><CalendarDays size={21}/><h2>Tra cứu khung giờ</h2></div><div className="beta-alert"><Info size={16}/><span>Khung giờ có kiểm tra đơn đã giữ chỗ, lịch thi đấu và bảo trì. Đơn mới sẽ chờ chủ sân duyệt.</span></div>
       <label className="field"><span>Ngày muốn chơi</span><input type="date" value={date} min={new Date(Date.now() + 7*3600_000).toISOString().slice(0,10)} onChange={e => setDate(e.target.value)} /></label>
       <label className="field"><span>Thời lượng</span><select value={duration} onChange={e => setDuration(Number(e.target.value))}>{[30,60,90,120,150,180,210,240].filter(v => v>=court.min_duration_minutes).map(v => <option key={v} value={v}>{v} phút</option>)}</select></label>
-      {slotLoading ? <Loading/> : availability?.slots.length ? <div className="slot-grid">{availability.slots.map((slot, i) => <button type="button" disabled={!slot.available} onClick={()=>{setChosen({start_at:slot.start_at,end_at:slot.end_at});setBooked(null)}} className={`slot-chip ${slot.available ? 'slot-free' : 'slot-blocked'} ${chosen?.start_at===slot.start_at?'slot-selected':''}`} key={i} title={slot.reason || 'Còn trống'}><strong>{shortTime(slot.start_at)}</strong><span>{slot.available ? 'Chọn giờ này' : slot.reason}</span></button>)}</div> : <div className="no-slots">Sân không mở cửa trong ngày này.</div>}
+      <ErrorNotice message={bookingError}/>
+      <ErrorNotice message={error}/>
+      {slotLoading ? <Loading/> : error ? null : availability?.slots.length ? <div className="slot-grid">{availability.slots.map((slot, i) => <button type="button" disabled={!slot.available} onClick={()=>{setChosen({start_at:slot.start_at,end_at:slot.end_at});setBooked(null);setBookingError(null)}} className={`slot-chip ${slot.available ? 'slot-free' : 'slot-blocked'} ${chosen?.start_at===slot.start_at?'slot-selected':''}`} key={i} title={slot.reason || 'Còn trống'}><strong>{shortTime(slot.start_at)}</strong><span>{slot.available ? 'Chọn giờ này' : slot.reason}</span></button>)}</div> : <div className="no-slots">Sân không mở cửa trong ngày này.</div>}
       {chosen&&<div className="booking-checkout"><h3>Khung giờ đã chọn</h3><p>{shortTime(chosen.start_at)} – {shortTime(chosen.end_at)} · <strong>{money(Number(court.price_per_hour)*duration/60)}</strong></p><label className="field"><span>Ghi chú (không bắt buộc)</span><input value={note} maxLength={500} onChange={e=>setNote(e.target.value)} placeholder="Ghi chú cho chủ sân..." /></label>{user?.role==='PLAYER'||user?.role==='ADMIN'?<button disabled={bookingBusy} onClick={book} className="btn btn-primary full-btn">{bookingBusy?'Đang gửi...':'Xác nhận đặt sân — chờ duyệt'}</button>:<Link className="btn btn-primary full-btn" to="/login">Đăng nhập bằng tài khoản người chơi</Link>}</div>}
       {booked&&<div className="success-notice"><ShieldCheck size={16}/>Đã tạo đơn #{booked} thành công. <Link to="/bookings">Xem đơn của tôi</Link></div>}
       <div className="sprint-locked"><ShieldCheck size={18}/><span>Hệ thống ngăn đặt trùng lịch. Thanh toán tại đây chỉ là mô phỏng.</span></div>

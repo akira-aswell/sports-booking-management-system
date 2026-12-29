@@ -95,10 +95,10 @@ def add_member(team_id:int,body:MemberIn,db:Session=Depends(get_db),user:User=De
     if t.captain_id!=user.id and user.role!=UserRole.ADMIN: raise HTTPException(403,'Chỉ đội trưởng được sửa danh sách đội')
     if len(t.members)>=40: raise HTTPException(409,'Đội vượt quá 40 thành viên')
     if any(x.name.casefold()==body.name.casefold() for x in t.members): raise HTTPException(409,'Tên thành viên đã tồn tại')
-    db.add(TeamMember(team_id=t.id,**body.model_dump()))
+    t.members.append(TeamMember(**body.model_dump()))
     try: db.commit()
     except IntegrityError: db.rollback();raise HTTPException(409,'Thành viên đã tồn tại')
-    return team_out(get_team(db,team_id))
+    return team_out(t)
 
 
 @router.delete('/teams/{team_id}/members/{member_id}',status_code=204)
@@ -121,6 +121,7 @@ def create_tournament(body:TournamentIn,db:Session=Depends(get_db),user:User=Dep
     sport=db.get(Sport,body.sport_id)
     if not sport or not sport.active: raise HTTPException(422,'Môn thể thao không hợp lệ')
     t=Tournament(organizer_id=user.id,**body.model_dump(),status='OPEN')
+    t.starts_at, t.ends_at = utc(t.starts_at), utc(t.ends_at)
     db.add(t);db.commit()
     return tournament_out(db,get_tournament(db,t.id))
 
@@ -266,14 +267,14 @@ def schedule_match(id:int,match_id:int,body:MatchScheduleIn,db:Session=Depends(g
         Match.status=='SCHEDULED',Match.start_at<end,Match.end_at>start)).all()
     if any(m.home_team_id in (other.home_team_id,other.away_team_id) or m.away_team_id in (other.home_team_id,other.away_team_id) for other in others):
         raise HTTPException(409,'Một đội đang có trận thi đấu trùng giờ')
-    m.court_id=court.id;m.start_at=start;m.end_at=end;m.status='SCHEDULED'
+    m.court=court;m.start_at=start;m.end_at=end;m.status='SCHEDULED'
     if allocation:
         allocation.court_id=court.id;allocation.start_at=start;allocation.end_at=end+timedelta(minutes=court.buffer_minutes);allocation.active=True
     else:
         db.add(CourtAllocation(court_id=court.id,match_id=m.id,start_at=start,end_at=end+timedelta(minutes=court.buffer_minutes),active=True))
     try: db.commit()
     except IntegrityError as e: db.rollback();raise conflict_from_db(e)
-    return match_out(get_match(db,m.id))
+    return match_out(m)
 
 
 @router.post('/tournaments/{id}/matches/{match_id}/score',response_model=MatchOut)

@@ -41,8 +41,8 @@ def check_interval(db: Session, court: Court, start: datetime, end: datetime, *,
     local_start, local_end = start.astimezone(VN), end.astimezone(VN)
     if local_start.date() != local_end.date():
         raise HTTPException(422, 'Không thể đặt sân qua ngày')
-    length_minutes = int((end - start).total_seconds() // 60)
-    if length_minutes < court.min_duration_minutes or length_minutes % 30:
+    duration = end - start
+    if duration < timedelta(minutes=court.min_duration_minutes) or duration % timedelta(minutes=30):
         raise HTTPException(422, 'Thời lượng không hợp lệ (tối thiểu theo sân và bội số 30 phút)')
     hours = next((x for x in court.operating_hours if x.weekday == local_start.weekday()), None)
     if not hours or local_start.time().replace(tzinfo=None) < hours.open_time or local_end.time().replace(tzinfo=None) > hours.close_time:

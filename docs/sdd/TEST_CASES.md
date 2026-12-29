@@ -1,5 +1,7 @@
 # Acceptance test catalog
 
+**Approved on 2026-12-29** for all 76 scenarios and expected outcomes, including the updated roster in TC-012-01. See [team approval](REVIEW_LOG.md#approvals).
+
 Look up coverage gaps and results by test ID in the [traceability matrix](../../specs/TRACEABILITY_MATRIX.md). Record each run and its evidence in the [execution log](TEST_EXECUTION_LOG.md).
 
 Execution protocol: use an isolated demo DB, create known fixtures, capture actual HTTP status and JSON/DB evidence, restore or remove disposable test data. Never record PASS before execution. The source test suite uses SQLite fixtures; PostgreSQL-specific checks require PostgreSQL.
@@ -112,7 +114,7 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 
 | Test ID | AC | Setup / data | Action | Expected |
 |---|---|---|---|---|
-| TC-012-01 | UC-012-AC-01 | Authenticated user | Create team and add member | 201 then 200 |
+| TC-012-01 | UC-012-AC-01 | Authenticated user | Create team and add member | 201 then 200 with the updated roster including the new member and ID, consistent with GET |
 | TC-012-02 | UC-012-AC-02 | Existing member name | Add same name with case change | 409 |
 | TC-012-03 | UC-012-AC-03 | Non-captain non-admin | Modify roster | 403 |
 | TC-012-04 | UC-012-AC-04 | 40 members | Add one | 409 |

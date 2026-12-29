@@ -4,7 +4,7 @@
 
 The repository contains the React user interface, FastAPI REST backend, PostgreSQL database schema, database migrations, automated tests, Docker configuration, and sample data for demonstration.
 
-> **Sprint 3 is integrated on `main`. Team review is pending.** [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36) restored FastAPI router registration, React routes and navigation, and the demo seed from ZIP B. The application now includes teams, tournament registration, fixtures, scheduling, results and standings (UC-012–015), plus the Admin dashboard and account controls (UC-017). See the [verification summary](#11-limitations-and-project-status) and [review log](docs/sdd/REVIEW_LOG.md).
+> **Sprint 3 is integrated. Team approval was recorded on 29 December 2026.** [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36) restored FastAPI router registration, React routes and navigation, and the demo seed from ZIP B. The application now includes teams, tournament registration, fixtures, scheduling, results and standings (UC-012–015), plus the Admin dashboard and account controls (UC-017). See the [verification summary](#11-limitations-and-project-status) and [review log](docs/sdd/REVIEW_LOG.md).
 
 > **Project scope:** An educational, locally deployable demonstration. Payments are simulated and do **not** transfer real money. The included venues, users, and bookings are fictional sample data. This version is not production-ready.
 
@@ -244,7 +244,7 @@ The team reconstructed the [Brownfield SDD baseline](specs/README.md) from the e
 | [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) | Sprint 3 regression results, reproduction steps and known issues |
 | [`docs/sdd/TEST_EXECUTION_LOG.md`](docs/sdd/TEST_EXECUTION_LOG.md) | Recorded verification and remaining checks |
 | [Traceability matrix](specs/TRACEABILITY_MATRIX.md) | Evidence for each acceptance criterion and test case |
-| [Open decisions](specs/OPEN_DECISIONS.md) and [review log](docs/sdd/REVIEW_LOG.md) | Policy questions, proposed decisions and review status |
+| [Decision register](specs/OPEN_DECISIONS.md) and [review log](docs/sdd/REVIEW_LOG.md) | Approved policies, architecture and acceptance status |
 | [Limitations and deployment](docs/LIMITATIONS_AND_DEPLOY.md) | Demo boundaries, local data and operational risks |
 | [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Components, integration scope and local deployment |
 | [Project scope](specs/PROJECT_SCOPE.md) | Actors and limitations |
@@ -259,7 +259,9 @@ This repository is intended for academic demonstration and local testing. It doe
 - [GitHub Actions #6](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/50966503667) passed on `37b2bca`. [Run #10](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/51009143201) passed on `7380a10` after the QA documentation updates. The [workflow](.github/workflows/ci.yml) runs pytest, Alembic on SQLite and the frontend build.
 - [RUN-007](docs/sdd/TEST_EXECUTION_LOG.md#run-007) on `37b2bca` reports 10 passing backend tests, Chromium scenarios A11–A17 with API and SQL checks, and PostgreSQL 16.16 verification. Of 50 simultaneous booking requests, one returned 201 and 49 returned 409. SQL found one active allocation for the slot and zero overlapping pairs.
 
-**Before the demo**, rehearse the selected revision through Compose and Nginx. RUN-007 served the UI directly through Uvicorn. The Sprint 2 browser run (RUN-004) remains marked NOT RUN. The team still needs to review the stale add-member response, the database constraint lookup and the [open decisions](specs/OPEN_DECISIONS.md) before deciding on acceptance.
+**Verification on 29 December 2026**
+
+[RUN-008](docs/sdd/TEST_EXECUTION_LOG.md#run-008) recorded 15 passing backend tests, Chrome scenarios A01–A18 through Nginx, and one successful reservation from 50 simultaneous requests on PostgreSQL 16.16. The [issue register](docs/TEST_RESULTS.md#known-issues) documents corrections and retests. See the [team approvals and acceptance decision](docs/sdd/REVIEW_LOG.md#acceptance).
 
 ---
 

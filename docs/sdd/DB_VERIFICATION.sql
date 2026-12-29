@@ -1,8 +1,14 @@
 -- Read-only PostgreSQL checks; run on a migrated disposable demo database.
 SELECT version_num FROM alembic_version;
 SELECT extname FROM pg_extension WHERE extname = 'btree_gist';
-SELECT conname, pg_get_constraintdef(oid) AS definition
-FROM pg_constraint WHERE conname IN ('no_active_allocation_overlap','ck_allocation_single_source','ck_bookings_valid_booking_period','ck_court_allocations_valid_allocation_period');
+-- Inspect both CHECKs on each table and the active GiST exclusion.
+-- Alembic naming conventions can prefix CHECK names. Verify definitions and validation.
+SELECT conrelid::regclass AS table_name, contype, conname, convalidated,
+       pg_get_constraintdef(oid) AS definition
+FROM pg_constraint
+WHERE conrelid IN ('bookings'::regclass, 'court_allocations'::regclass)
+  AND contype IN ('c', 'x')
+ORDER BY table_name, contype, conname;
 
 -- Expected zero: active same-court overlap.
 SELECT a.id AS allocation_a, b.id AS allocation_b, a.court_id

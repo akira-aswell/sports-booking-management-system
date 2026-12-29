@@ -1,6 +1,6 @@
 # Business requirement catalog
 
-Draft for review. IDs are proposed for DatSan.
+All seven requirements were approved on 2026-12-29. See [REV-001 through REV-003](../../docs/sdd/REVIEW_LOG.md#approvals).
 
 | ID | Requirement | Sprint | Suggested owner |
 |---|---|---|---|

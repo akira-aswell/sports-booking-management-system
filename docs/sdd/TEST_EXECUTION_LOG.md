@@ -1,6 +1,6 @@
 # Test execution and evidence log
 
-**Current status.** The [22 December regression](#run-007) passed after the Sprint 3 router integration. RUN-006 documents the earlier failure on `b86d37b`. The team roster response and the constraint inventory query still need review. RUN-004 remains NOT RUN.
+**Current evidence.** [RUN-008](#run-008) covers the integrated demo and repeats the affected scenarios after fixes. Earlier entries describe their original dates and revisions. RUN-004 remains NOT RUN for its historical Sprint 2 candidate.
 
 Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/002). PostgreSQL version: 16.16 (RUN-003). Migration revision: `0002_complete` (RUN-003); RUN-001/002 use SQLite `create_all` fixtures. RUN-005A–D: commit `ae9caa6b2d74bb67b63ac27c2371a1fd1c6cf190`, PostgreSQL 16.2 for allocation checks. RUN-006: commit `b86d37bab5b2b1e21cf33b9cd7ee89052c1e9d8f` (SQLite). Runner/date: see each run.
 
@@ -16,10 +16,11 @@ Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/
 | RUN-005C | UC-014 allocation, lifecycle, fixtures and team conflict checks | PASS — isolated router only | PostgreSQL 16.2 probe results below | Not official main integration acceptance |
 | RUN-005D | DB-05/06/07/08/09/10 PostgreSQL allocation invariants | PASS — exercised scenarios | SQLSTATE 23P01; invariant checks below | Local PostgreSQL; no Docker/browser acceptance |
 | RUN-006 | Full regression on main after PR #33 | FAIL | RUN-006 below | 7 passed, 3 failed, 2 warnings |
-| RUN-007 | Integrated Sprint 1–3 regression, A11–A17 and PostgreSQL checks | PASS within the tested scope | [22 December evidence](#run-007) | Stale member response and constraint lookup need review |
+| RUN-007 | Integrated Sprint 1–3 regression, A11–A17 and PostgreSQL checks | PASS within the tested scope | [22 December evidence](#run-007) | Stale member response and constraint lookup needed review |
+| RUN-008 | Integrated demo, 76 TC expectations, A01–A18 and database checks | PASS after corrections | [29 December evidence](#run-008) | [Issue dispositions](../TEST_RESULTS.md#known-issues) |
 
 ## Gate decisions
-Development and QA decisions remain pending. RUN-007 supersedes the router blocker observed in RUN-005 and RUN-006. No reviewer approval is recorded here.
+See the [approval source and release decision](REVIEW_LOG.md#approvals). RUN-007 superseded the router blocker in RUN-005 and RUN-006. RUN-008 verifies the subsequent corrections.
 
 ## RUN-001 / RUN-002 — Backend API regression (pytest)
 
@@ -250,3 +251,51 @@ SQL counted one active allocation for booking 9 on court 10 from 18:00 to 19:00 
 - **Team response.** On an empty team the member POST returned a list of length 0. An immediate GET returned length 1. A11 checks what the captain sees, and TC-012-01 checks the two response codes. Both passed. The POST representation remains stale. Tuấn should review it before consumers rely on the returned roster.
 - **Constraint inventory.** The exact-name query in `DB_VERIFICATION.sql` found only the exclusion constraint. A separate `pg_constraint` lookup by table and type found four check constraints with prefixed names, including `ck_court_allocations_ck_allocation_single_source`. Hùng should verify the name filter. No migration was edited.
 - Khánh and the feature owners still need to decide the QA gate. This execution records evidence and does not grant approval.
+
+## RUN-008
+
+29 December 2026, UTC+07, Windows. Codex executed these checks on behalf of Khánh. [Review source](REVIEW_LOG.md#approvals) · [Per-case observations](../../specs/TRACEABILITY_MATRIX.md) · [Test catalog](TEST_CASES.md).
+
+### Revisions and procedure
+
+| Revision on `fix/sprint3-finalization` | Scope and observed result |
+|---|---|
+| `9af14f8b62078c8398aad638cb8e3f457c59b4fa` plus new acceptance tests | **FAIL** in three of five tests. An empty roster came back after member creation, 90 minutes plus one second returned 201, and a valid match received 422 after SQLite discarded the timezone. With UTC normalization the next assertion exposed a null court name. |
+| `d9e43f2ad291d85bb4b63d8d88a75b4db308cbbd` | Backend fixes and SQL inventory. 15 pytest tests passed. Clean Compose startup exposed a transient Nginx 502 before Uvicorn was ready. Chrome rejected 150000 and 200000 as step mismatches, blocking A09. |
+| `ca1f0106cb411528704b80d48d16b98a481deb72` | Added backend readiness and corrected the price input. Fresh local clone, isolated images and empty volume. Compose waited for a healthy backend before starting Nginx. First proxied health check returned ok. Chrome accepted 150000, 200000 and 200000.50 and rejected 0 and −1. A11–A17 passed. A04 **failed** because a second player received 409 without a visible error. |
+| `c1fc9ecc872cd18ee7138b396b0fe691235ffb24` | Rebuilt the frontend from a clean clone with `docker compose up --build -d --no-deps frontend`. The backend, migrations and Compose configuration were unchanged from ca1f010. Repeated both browser groups successfully through Nginx. |
+
+- In the ca1f010 clone, Windows Python 3.14.3 with pytest 9.2.0 ran `python -m pytest -q -p no:cacheprovider --tb=short` from backend. **15 passed in 25.61 s**, exit 0. One Starlette TestClient/httpx deprecation warning. `alembic upgrade head` and `alembic current` reached `0002_complete` on a fresh SQLite file.
+- Docker Engine 29.9.3 and Compose v5.7.1 ran `docker compose up --build -d --wait --wait-timeout 180` with the example environment, isolated project and named volume `datsan-release-20261229`, QA image tags and DB host port 15433. The TypeScript and Vite 5.4.21 build passed on Node 22. Python 3.12.16 served 48 operations on 42 OpenAPI paths at port 8000. Nginx 1.27.5 served the UI and proxied /api at port 5173. The seed created 7 users, 6 sports, 12 courts, 8 bookings, 6 teams, 2 tournaments and 6 matches.
+- Playwright 1.66.1 drove headless Chrome 159.0.8154.113 with separate role sessions. Temporary runners used the [A01–A18 checklist](../DEMO_AND_QA.md#3-manual-end-to-end-acceptance-checklist), supplemental HTTP requests and SQL. The repository includes [five new regression tests](../../backend/tests/test_acceptance.py). Browser and live API probes ran outside pytest. A missed detail link, a navigation during the frontend rebuild and reading a response after reload interrupted early probes. Repeating the affected groups with the correct link, a running gateway and response capture before navigation exited 0.
+
+### Browser observations
+
+| Checks | Observed on c1fc9ec | Result |
+|---|---|---|
+| A01–A02, A09–A10 | Owner created court 17, changed opening to 07:00 and added maintenance 5. The visitor filtered by name, sport, district and price. On 15 Jan 2027, 09:00 was disabled and 18:00 available. Later maintenance over the booking and closing at 17:00 returned 409. | PASS |
+| A03–A04 | Two players selected 18:00–19:00 before either submitted. Booking 18 returned 201, PENDING and UNPAID. The other player saw the 409 alert. After refresh the slot was disabled and the stale checkout had disappeared. | PASS |
+| A05–A08, A18 | Owner approval, reference submission and confirmation produced CONFIRMED, SUBMITTED and PAID. Cancellation produced CANCELLED and REFUND_REVIEW. The slot reopened. Notification 75 stayed read after reload and SQL confirmed its flag. | PASS |
+| A11–A13 | Team 11 returned 201 and its member POST returned 200 including member 32. GET and the card matched. Four pending entries were approved per event. Tournament 7 produced matches 22–27 and tournament 8 produced semifinals 28–29. | PASS |
+| A14–A15 | Match 22 on court 1 at 08:00 on 25 Jan 2027 blocked a booking and a second match. A shared team on court 10 also received 409. Scores 3–1, 1–0 and 1–1 yielded points 4/4/0/0 and differences +2/+1/−1/−2. API edits put Comet above Atlas on goals scored and Atlas first by name when otherwise tied. | PASS |
+| A16–A17 | Semifinal scores 2–0 and 0–3 advanced the winners to match 30. The 2–1 final completed tournament 8. Admin saw 11 accounts and locked disposable account 11. Its existing session and a fresh login both returned 401. | PASS |
+
+Additional checks found a login redirect for guests, PLAYER/OWNER only in registration and denials for a player visiting Admin and Organizer. Search, detail and bookings had document widths equal to the 390, 768 and 1440 px viewports. This was a width check only.
+
+### PostgreSQL evidence
+
+PostgreSQL 16.16 migrated through `0002_complete` on the new volume. The [read-only verification script](DB_VERIFICATION.sql) ran with `psql -v ON_ERROR_STOP=1`. It found `btree_gist`, four validated CHECKs (both periods, nonnegative amount and single source), and the validated GiST exclusion `no_active_allocation_overlap` on court and active half-open timestamp ranges. Each of the six exception queries returned zero rows after browser and API activity.
+
+TC-007-03 used a previously free court with a 60-minute slot. The harness invoked the unchanged script with a local timing wrapper around HTTP calls. Both the direct API and the independent SQL check targeted the same QA project.
+
+```text
+python scripts/verify_pg_concurrency.py --base http://127.0.0.1:8000/api --court 1 --workers 50 --date 2027-01-20
+HTTP counts: {201: 1, 409: 49} Booking IDs: [9]
+POST response headers, ms: min 712.4 p50 1837.7 p95 2334.6 max 2355.3
+```
+
+Exit 0. For 18:00–19:00 UTC+07 on 20 Jan 2027, SQL found exactly one active allocation, booking 9, 11:00–12:00 UTC on court 1. The global count of overlapping active pairs was zero. The player then cancelled booking 9 by API and the final SQL inventory showed it inactive. Latencies cover time to response headers. No latency SLA applies.
+
+For tournament 6, two simultaneous same-team scheduling requests on courts 1 and 5 returned 409 and 200. Match 18 moved from court 5 to 1. POST and GET agreed on its new court. A booking on court 5 then blocked a move back with 409 and preserved the match. Cancelling tournaments 3 and 6 left zero active match allocations out of three and one respectively. The SQLite suite also checked that different tournaments can use the same team simultaneously on distinct courts.
+
+The [matrix](../../specs/TRACEABILITY_MATRIX.md) records the individual assertions, including TC-009-04 with a simulated clock. An automated consistency check matched seven BRs, 17 UC links, 76 distinct AC and TC IDs, all Given/When/Then fields against test setup/action/expected, code paths and the Markdown/CSV rows. The 76 catalog cases combine evidence across methods. They are separate from the count of pytest functions.
