@@ -155,3 +155,36 @@ def test_private_unread_total_beyond_list_cap(client, db, auth):
     for _ in range(2):
         assert client.post(mark, headers=owner).json()["read"]
         assert client.get(count, headers=owner).json() == {"count": 101}
+
+
+def test_admin_catalog_integrity(client, auth, court_payload):
+    admin, owner = auth("admin@tests.example.com"), auth()
+    path = "/api/sports"
+    for name in ("   ", " a ", "x" * 101, None):
+        assert client.post(path, headers=admin, json={"name": name}).status_code == 422
+        assert client.patch(path + "/1", headers=admin, json={"name": name}).status_code == 422
+    assert client.post(path, headers=owner, json={"name": "Squash"}).status_code == 403
+    assert client.post(path, headers=admin, json={"name": " Tennis "}).status_code == 409
+    assert client.patch(path + "/1", headers=admin, json={"name": " Tennis "}).status_code == 409
+    created = client.post(path, headers=admin, json={"name": " Squash  "})
+    assert created.status_code == 201 and created.json()["name"] == "Squash"
+    unused = f"{path}/{created.json()['id']}"
+    assert client.patch(unused, headers=admin, json={"name": " Đá cầu "}).json()["name"] == "Đá cầu"
+    assert client.delete(unused).status_code == 401
+    assert client.delete(unused, headers=owner).status_code == 403
+    assert client.delete(unused, headers=admin).status_code == 204
+    assert client.delete(unused, headers=admin).status_code == 404
+    court = client.post("/api/courts", headers=admin, json=court_payload)
+    assert court.status_code == 201
+    start = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")) + timedelta(days=5)
+    event = client.post("/api/tournaments", headers=admin, json={
+        "name": "Tennis Cup", "sport_id": 2, "format": "ROUND_ROBIN", "max_teams": 4,
+        "starts_at": start.isoformat(), "ends_at": (start + timedelta(days=3)).isoformat(),
+        "location": "Hà Nội",
+    })
+    assert event.status_code == 201, event.text
+    for sport_id in (1, 2):
+        response = client.delete(f"{path}/{sport_id}", headers=admin)
+        assert response.status_code == 409 and "khóa môn" in response.json()["detail"]
+    assert client.get("/api/courts").json()["total"] == 1
+    assert client.get(f"/api/tournaments/{event.json()['id']}").json()["sport_id"] == 2

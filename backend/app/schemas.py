@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import StringConstraints, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.models import UserRole
 
@@ -39,13 +39,16 @@ class TokenOut(BaseModel):
     user: UserOut
 
 
+SportName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+
+
 class SportIn(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
+    name: SportName
     active: bool = True
 
 
 class SportPatch(BaseModel):
-    name: str | None = Field(default=None, min_length=2, max_length=100)
+    name: SportName | None = None
     active: bool | None = None
 
 
