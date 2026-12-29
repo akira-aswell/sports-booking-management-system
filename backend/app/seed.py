@@ -5,6 +5,7 @@ from datetime import datetime, time, timedelta, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 from sqlalchemy import select
+from app.services.payments import transfer_reference
 from app.core.config import settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
@@ -92,7 +93,7 @@ def seed_demo():
             db.add(b);db.flush()
             db.add(CourtAllocation(court_id=court.id,booking_id=b.id,start_at=start,end_at=end,active=True))
             db.add(Payment(booking_id=b.id,amount=b.total_amount,status=payment_status,method='DEMO_TRANSFER',
-                           reference=f'DEMO-{b.id}' if payment_status!='UNPAID' else ''))
+                           reference=transfer_reference(b.id, court.sport.name, court.district, player.full_name)))
         db.commit()
         team_names=['FC Bách Khoa','FC Cầu Giấy','Hà Nội Tigers','Những Chiến Binh','Đội Sấm Sét','Sân Cỏ Xanh']
         teams={}

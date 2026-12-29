@@ -8,6 +8,8 @@ The repository contains the React user interface, FastAPI REST backend, PostgreS
 
 > **Project scope:** An educational, locally deployable demonstration. Payments are simulated and do **not** transfer real money. The included venues, users, and bookings are fictional sample data. This version is not production-ready.
 
+The [refinement](docs/sdd/REVIEW_LOG.md#refinement) blocks new reservations on locked sports, assigns stable simulated transfer codes, adds owner filters and unread counts, and lets Admin delete unused sports or create sports while adding courts. See [manual checks](docs/DEMO_AND_QA.md#refinement) and [RUN-009](docs/sdd/TEST_EXECUTION_LOG.md#run-009).
+
 ## 1. Project objectives
 
 - Help players find sports facilities and reserve available time slots.
@@ -76,7 +78,7 @@ The browser communicates with FastAPI through JSON endpoints. Only the backend a
 1. A visitor searches for a court and checks availability for a selected date and duration.
 2. An authenticated player submits a booking request. A new `PENDING` booking immediately reserves the slot.
 3. The facility owner approves or rejects the request. Rejected and cancelled reservations release their occupied slots.
-4. The player may submit a **demo-only** payment reference, which the owner can mark as verified.
+4. After approval, the player can copy the server-generated code and submit a **simulated** transfer for the owner to verify. No money moves.
 5. Eligible bookings can be rescheduled or cancelled according to the implemented rules.
 
 **Conflict prevention:** Court occupancy is represented in `court_allocations`. PostgreSQL uses a GiST exclusion constraint on overlapping timestamp ranges for the same court. This database-level protection is designed to prevent concurrent requests from creating overlapping active allocations. Tournament matches use the same occupancy mechanism. The API returns `409 Conflict` for booking conflicts.
@@ -225,10 +227,10 @@ pytest -q
 **PostgreSQL concurrency check** (with the local Docker stack running, from the repository root):
 
 ```bash
-python scripts/verify_pg_concurrency.py --court 1 --workers 50
+python scripts/verify_pg_concurrency.py --court 1 --workers 50 --date YYYY-MM-DD
 ```
 
-The script creates test data in the local development database. It expects one successful booking and conflicting requests to be rejected when the selected slot is initially available. The included automated backend tests use SQLite for isolated API tests; the separate PostgreSQL test is needed to verify database-specific concurrency behavior.
+Replace YYYY-MM-DD with a free future date and point `--base` to an isolated local QA API. The script creates a booking. It expects one successful booking and conflicting requests to be rejected when the selected slot is initially available. CI runs the SQLite regression and migration, a TypeScript/Vite build and [PostgreSQL 16 integration](backend/integration/postgres.py). The 50-request experiment runs separately.
 
 See the [test plan](docs/sdd/TEST_PLAN.md) for regression coverage and the [PostgreSQL runbook](docs/sdd/POSTGRES_VERIFICATION.md) for database checks.
 

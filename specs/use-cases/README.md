@@ -1,6 +1,6 @@
 # Use case catalog
 
-All 17 use cases and their 76 acceptance criteria were approved on 2026-12-29. [Review record](../../docs/sdd/REVIEW_LOG.md#approvals) · [Execution evidence](../TRACEABILITY_MATRIX.md)
+The 17 use cases had 76 criteria at baseline approval on 2026-12-29. The [refinement](../../docs/sdd/REVIEW_LOG.md#refinement) adds 14 for a total of 90. [Review record](../../docs/sdd/REVIEW_LOG.md#approvals) · [Execution evidence](../TRACEABILITY_MATRIX.md)
 
 | UC | Name | BR | Sprint | Owner |
 |---|---|---|---|---|

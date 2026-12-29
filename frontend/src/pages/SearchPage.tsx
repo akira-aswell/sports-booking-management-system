@@ -64,7 +64,7 @@ export function SearchPage() {
         {courts.total > 6 && <div className="pagination"><button disabled={page === 0} onClick={() => setPage(n => n-1)} className="btn btn-outline btn-small"><ChevronLeft size={15}/> Trước</button><span>Trang {page+1} / {Math.ceil(courts.total/6)}</span><button disabled={(page+1)*6 >= courts.total} onClick={() => setPage(n => n+1)} className="btn btn-outline btn-small">Sau <ChevronRight size={15}/></button></div>}
       </> : !error && <EmptyState icon={<Wallet size={34}/>} title="Không tìm thấy sân phù hợp">Thử thay đổi môn thể thao, khu vực hoặc mức giá.</EmptyState>}
     </section>
-    <section className="info-strip container"><div><ShieldCheck size={22}/><strong>Quyền truy cập rõ ràng</strong><span>4 vai trò phân tách ở Backend</span></div><div><CalendarDays size={22}/><strong>Lịch sân không trùng nhau</strong><span>Kiểm tra booking và lịch thi đấu</span></div><div><MapPin size={22}/><strong>Tìm sân theo nhu cầu</strong><span>Lọc theo môn, khu vực và giá</span></div></section>
-    <div className="container sprint-note"><strong>Lưu ý phiên bản:</strong> Bản đầy đủ cho phép đặt sân, duyệt đơn và tổ chức giải. Mọi thanh toán trong hệ thống là mô phỏng phục vụ demo, không sử dụng tiền thật.</div>
+    <section className="info-strip container"><div><ShieldCheck size={22}/><strong>Theo dõi đơn đặt sân</strong><span>Nhận thông báo khi chủ sân phản hồi</span></div><div><CalendarDays size={22}/><strong>Lịch sân không trùng nhau</strong><span>Kiểm tra giờ thuê và lịch thi đấu</span></div><div><MapPin size={22}/><strong>Tìm sân theo nhu cầu</strong><span>Lọc theo môn, khu vực và giá</span></div></section>
+    <div className="container sprint-note">Thanh toán chỉ là mô phỏng. Vui lòng không chuyển tiền thật.</div>
   </>
 }

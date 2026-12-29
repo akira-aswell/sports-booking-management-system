@@ -16,6 +16,7 @@ from app.schemas import (
 )
 
 router = APIRouter(prefix="/courts", tags=["Courts"])
+SPORT_SUSPENDED = "Môn thể thao này đang tạm ngừng hoạt động."
 VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
@@ -200,6 +201,9 @@ def get_availability(
     if court is None:
         raise HTTPException(404, "Không tìm thấy sân")
     minutes = duration_minutes if duration_minutes is not None else court.min_duration_minutes
+    if not court.sport.active:
+        return AvailabilityOut(court_id=court_id, date=date, duration_minutes=minutes,
+                               sport_active=False, slots=[], note=SPORT_SUSPENDED)
     if minutes < court.min_duration_minutes:
         raise HTTPException(422, "Thời gian đặt nhỏ hơn thời gian tối thiểu")
     hours = next((h for h in court.operating_hours if h.weekday == date.weekday()), None)

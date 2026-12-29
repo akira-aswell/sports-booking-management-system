@@ -108,6 +108,7 @@ class Booking(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
     court: Mapped[Court] = relationship()
     player: Mapped[User] = relationship()
+    payment: Mapped[Payment | None] = relationship(back_populates="booking")
 
 
 class Payment(Base):
@@ -119,7 +120,7 @@ class Payment(Base):
     method: Mapped[str] = mapped_column(String(30), nullable=False, default="DEMO_TRANSFER")
     reference: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
-    booking: Mapped[Booking] = relationship()
+    booking: Mapped[Booking] = relationship(back_populates="payment")
 
 
 class Notification(Base):

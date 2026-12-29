@@ -10,15 +10,17 @@ export async function request<T>(path: string, options: RequestInit = {}, token?
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {})
     }
-  })
+  }).catch(() => { throw new ApiError(0, 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.') })
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     const message = data?.detail
-    throw new ApiError(response.status,
-      typeof message === 'string' ? message : Array.isArray(message)
-        ? message.map((m: { msg?: string }) => m.msg || 'Dữ liệu không hợp lệ').join('; ')
-        : `Lỗi HTTP ${response.status}`)
+    if (response.status >= 500) throw new ApiError(response.status, 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại.')
+    if (response.status === 422 && path.startsWith('/sports')) {
+      throw new ApiError(422, 'Tên môn cần từ 2 đến 100 ký tự.')
+    }
+    throw new ApiError(response.status, typeof message === 'string'
+      ? message : 'Thông tin chưa hợp lệ. Vui lòng kiểm tra và thử lại.')
   }
   return data as T
 }
@@ -31,6 +33,6 @@ export const tomorrowVietnam = () => new Date(Date.now() + 7 * 3600_000 + 24 * 3
 export const toVietnamISO = (localDateTime: string) => `${localDateTime}:00+07:00`
 export const localVietnamInput = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).toISOString().slice(0, 16)
 export const tomorrowEveningInput = () => `${tomorrowVietnam()}T18:00`
-export const bookingStatus = (s: string) => ({PENDING:'Chờ duyệt', CONFIRMED:'Đã duyệt', CANCELLED:'Đã hủy', REJECTED:'Bị từ chối'}[s] || s)
+export const bookingStatus = (s: string) => ({PENDING:'Chờ chủ sân duyệt', CONFIRMED:'Đã xác nhận', CANCELLED:'Đơn đặt sân đã bị hủy', REJECTED:'Chủ sân từ chối yêu cầu đặt sân'}[s] || s)
 export const paymentStatus = (s: string) => ({UNPAID:'Chưa thanh toán',SUBMITTED:'Chờ xác minh (demo)',PAID:'Đã xác nhận (demo)',REFUND_REVIEW:'Cần xử lý hoàn tiền'}[s] || s)
 export const tournamentStatus = (s: string) => ({OPEN:'Đang nhận đội',IN_PROGRESS:'Đang thi đấu',COMPLETED:'Đã kết thúc',CANCELLED:'Đã hủy'}[s] || s)

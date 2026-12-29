@@ -30,3 +30,43 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: datsan_ci
+          POSTGRES_PASSWORD: ci_ephemeral
+          POSTGRES_DB: datsan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U datsan_ci -d datsan_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg://datsan_ci:ci_ephemeral@127.0.0.1:5432/datsan_test
+      PGHOST: 127.0.0.1
+      PGUSER: datsan_ci
+      PGPASSWORD: ci_ephemeral
+      PGDATABASE: datsan_test
+      APP_ENV: development
+      SEED_DEMO_DATA: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: alembic upgrade head
+      - run: alembic current
+      - name: Verify repeatable demo seed
+        run: |
+          python -m app.seed
+          python -m app.seed
+          test "$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM sports), (SELECT count(*) FROM courts), (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), (SELECT count(*) FROM court_allocations), (SELECT count(*) FROM teams), (SELECT count(*) FROM tournaments), (SELECT count(*) FROM matches)')" = '7|6|12|8|8|11|6|2|6'
+      - run: psql -X -v ON_ERROR_STOP=1 -f ../docs/sdd/DB_VERIFICATION.sql
+      - run: python -m pytest -q integration/postgres.py

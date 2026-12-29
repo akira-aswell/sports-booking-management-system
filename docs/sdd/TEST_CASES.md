@@ -1,6 +1,8 @@
 # Acceptance test catalog
 
-**Approved on 2026-12-29** for all 76 scenarios and expected outcomes, including the updated roster in TC-012-01. See [team approval](REVIEW_LOG.md#approvals).
+**Baseline approved on 2026-12-29** for all 76 scenarios and expected outcomes, including the updated roster in TC-012-01. See [team approval](REVIEW_LOG.md#approvals).
+
+The [refinement](REVIEW_LOG.md#refinement) adds 14 cases within the existing use cases.
 
 Look up coverage gaps and results by test ID in the [traceability matrix](../../specs/TRACEABILITY_MATRIX.md). Record each run and its evidence in the [execution log](TEST_EXECUTION_LOG.md).
 
@@ -60,6 +62,7 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-006-02 | UC-006-AC-02 | No opening hours that day | Query date | Empty slots |
 | TC-006-03 | UC-006-AC-03 | Active reservation (Sprint 2) | Query overlapping date | Occupied slot is unavailable |
 | TC-006-04 | UC-006-AC-04 | Duration below court minimum | Query | 422 |
+| TC-006-05 | UC-006-AC-05 | Active court, sport locked | Open direct detail and query availability | 200 with suspension notice, no slots or checkout |
 
 ## UC-007 — Create reservation
 
@@ -71,6 +74,7 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-007-04 | UC-007-AC-04 | Naive/past time, invalid duration or overnight | Create booking | 422; no write |
 | TC-007-05 | UC-007-AC-05 | Maintenance or outside hours | Create booking | 409; no write |
 | TC-007-06 | UC-007-AC-06 | Price 200000 per hour and 90 minutes | Create booking | Total 300000.00 using decimal arithmetic |
+| TC-007-07 | UC-007-AC-07 | Existing booking and free slot selected before lock | Lock sport, submit stale selection and direct court ID, then unlock | 409 while locked, no booking, payment, allocation or notification written. Existing order intact. Retry after unlock returns 201 |
 
 ## UC-008 — View and decide bookings
 
@@ -81,6 +85,9 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-008-03 | UC-008-AC-03 | PENDING booking | Owning owner rejects | 200; REJECTED and slot released |
 | TC-008-04 | UC-008-AC-04 | Non-PENDING booking | Approve/reject | 409 |
 | TC-008-05 | UC-008-AC-05 | Player | List scope=all or scope=owner | 403 |
+| TC-008-06 | UC-008-AC-06 | Owner has over 200 orders and another owner has orders | Switch six tabs and page through results | Counts and rows scoped before pagination. Only CONFIRMED with SUBMITTED appears in payment queue |
+| TC-008-07 | UC-008-AC-07 | Pending orders with distinct and tied dates | Open owner list and sort by rental or creation in both directions | Defaults to earliest rental in pending. Stable ID tie-break and Vietnam times |
+| TC-008-08 | UC-008-AC-08 | Owner views pending and confirmed orders | Review actions, dismiss then accept rejection | Pending offers approve and reject only. Rejection notifies player, releases slot and shows REJECTED |
 
 ## UC-009 — Cancel or reschedule reservation
 
@@ -91,6 +98,7 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-009-03 | UC-009-AC-03 | Submitted or paid booking | Reschedule | 409; original reservation unchanged |
 | TC-009-04 | UC-009-AC-04 | Booking already started | Cancel | 409 |
 | TC-009-05 | UC-009-AC-05 | New slot occupied | Reschedule | 409; original allocation retained |
+| TC-009-06 | UC-009-AC-06 | Future confirmed booking with submitted payment or already started order | Inspect actions, confirm eligible cancellation | Only eligible cancellation shown. CANCELLED differs from REJECTED. Release, notify and mark REFUND_REVIEW for submitted payment |
 
 ## UC-010 — Submit and verify demo payment
 
@@ -100,6 +108,9 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-010-02 | UC-010-AC-02 | Confirmed submitted reference | Owner confirms | 200; PAID |
 | TC-010-03 | UC-010-AC-03 | Pending booking | Submit reference | 409 |
 | TC-010-04 | UC-010-AC-04 | Unsubmitted or non-confirmed booking | Confirm | 409 |
+| TC-010-05 | UC-010-AC-05 | Vietnamese, long or missing components and ID over four digits | Create booking and reload after sport rename | Uppercase ASCII reference up to 100 characters with full ID. Use neutral fallback for missing data |
+| TC-010-06 | UC-010-AC-06 | Confirmed order and historical nonempty reference | Player and owning owner copy code. Submit, repeat with legacy payload and verify | Same code, amount and payment state across authorized views. No replacement or automatic approval |
+| TC-010-07 | UC-010-AC-07 | Unrelated player and owner | Read detail and lists, attempt payment operations | 403 for unauthorized detail or changes. Scoped lists never disclose the code. Admin retains access |
 
 ## UC-011 — Read in-app notifications
 
@@ -109,6 +120,8 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-011-02 | UC-011-AC-02 | Owned unread notification | Mark read | 200; read=true |
 | TC-011-03 | UC-011-AC-03 | Another user notification ID | Mark read | 404; no mutation |
 | TC-011-04 | UC-011-AC-04 | No token | List | 401 |
+| TC-011-05 | UC-011-AC-05 | More than 100 unread notifications for one recipient | Query count, mark one twice, try another account | Exact private count independent of list limit, single decrement, 401 without token |
+| TC-011-06 | UC-011-AC-06 | Signed-in recipient with new events | Refresh after login, focus or 30 seconds, mark read, sign out and switch account | Red count capped at 99+, hidden at zero. One poller, no previous account count |
 
 ## UC-012 — Manage teams and members
 
@@ -157,6 +170,9 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 | TC-016-01 | UC-016-AC-01 | Admin | Create sport | 201; available in public list |
 | TC-016-02 | UC-016-AC-02 | Player or unauthenticated user | Create sport | 403 or 401 |
 | TC-016-03 | UC-016-AC-03 | Inactive sport | Public list | Not returned |
+| TC-016-04 | UC-016-AC-04 | Unused sport and sports referenced by courts or tournaments | Confirm deletion as Admin and try as Owner | 204 only for unused sport, 409 for references, 403 for Owner. Preserve related rows |
+| TC-016-05 | UC-016-AC-05 | Admin creating court and Owner creating court | Add sport inline and save court | Admin sees refreshed selector with new sport selected. Owner cannot add sports |
+| TC-016-06 | UC-016-AC-06 | Admin creating or renaming a sport | Submit padded, blank or duplicate name | Trim before 2–100 length validation, 422 invalid, 409 database duplicate with Vietnamese feedback |
 
 ## UC-017 — Administer users and overview
 

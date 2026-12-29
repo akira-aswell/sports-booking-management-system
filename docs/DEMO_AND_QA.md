@@ -2,6 +2,17 @@
 
 **Integrated demo, 29 December 2026.** [RUN-008](sdd/TEST_EXECUTION_LOG.md#run-008) exercised A01–A18 through Compose and Nginx. The Sprint 2 results and deferrals below describe the earlier rehearsal. Use the [decision register](../specs/OPEN_DECISIONS.md) for current policy.
 
+<a id="refinement"></a>
+## Refinement walkthrough
+
+Keep the existing local DB separate. A QA Compose project needs a unique volume name as well as separate ports and image tags. Check the active DB, seed the disposable project, then use distinct browser sessions for Player, Owner, another Owner and Admin. See the [RUN-009 environment and results](sdd/TEST_EXECUTION_LOG.md#run-009).
+
+1. Admin adds a sport while creating a court. Verify it becomes selected. Verify Owner has no inline creation control. Delete a different unused sport, then try the referenced sport and expect the lock suggestion.
+2. Select a future slot. Lock the sport in Admin. Check search and reopen the court URL. There should be a suspension notice and no slots. Submit the older selection and try the ID via API. Expect 409 with no new records. Unlock and book on the refreshed page.
+3. As Owner, start in Cần duyệt. Try the four sorts and all six filters. Check creation and rental dates. Reject one pending request, approve another. Check the two users see the same code, player name where applicable, and amount. Another owner must have no access.
+4. Copy the code in both sessions. Submit as Player. Check Chờ xác nhận thanh toán as Owner, verify the payment and cancel before start. Compare CANCELLED and REFUND_REVIEW with the earlier REJECTED order. Both slots should reopen.
+5. Check the unread badge at login, after focus or 30 seconds, after reading and after account change. Repeat layout checks at 360×800, 390×844, 768×1024, 1366×768 and 1920×1080. Include navigation, dialogs, forms, booking cards, codes, tabs, notifications and standings.
+
 > **Sprint 2 scope — 01 December 2026**
 >
 > This document describes the demonstration and acceptance-testing procedure for the DatSân Sprint 2 candidate.
