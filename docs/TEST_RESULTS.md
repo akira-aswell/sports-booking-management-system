@@ -1,6 +1,6 @@
 # Integrated demo regression
 
-[RUN-009](sdd/TEST_EXECUTION_LOG.md#run-009) passed local regression on 29 December 2026. The suite grew from 15 to 25 backend tests, plus eight live PostgreSQL checks. A01–A18 and 45 responsive page/size combinations passed after retests. The 14 added AC/TC pairs bring the catalog to 90. The [review log](sdd/REVIEW_LOG.md#refinement) separates local QA from release acceptance.
+[RUN-009](sdd/TEST_EXECUTION_LOG.md#run-009) passed local regression on 29 December 2026. The suite grew from 15 to 25 backend tests, plus eight live PostgreSQL checks. A01–A18 and 45 responsive page/size combinations passed after retests. The 14 added AC/TC pairs bring the catalog to 90. The [post-merge checks](sdd/TEST_EXECUTION_LOG.md#refinement-main) and [acceptance record](sdd/REVIEW_LOG.md#refinement-acceptance) cover application release `4cc49be`.
 
 On 29 December 2026, [RUN-008](sdd/TEST_EXECUTION_LOG.md#run-008) passed the integrated demo checks after corrections. The [matrix](../specs/TRACEABILITY_MATRIX.md) records 76 expectations across 15 pytest functions, browser scenarios A01–A18, additional API requests and PostgreSQL queries. See the [review record](sdd/REVIEW_LOG.md#acceptance) for the release decision.
 

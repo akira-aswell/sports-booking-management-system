@@ -76,3 +76,14 @@ Both TC-007-03 reports record one HTTP 201, 49 HTTP 409, one active allocation f
 Khánh (Leader/Architecture) confirmed team approval in the implementation request after PR #42. It covers the revised OD-08, automatic demo references, owner queues and actions, private unread badges, safe catalog maintenance, UI cleanup and PostgreSQL CI. The 14 additional AC/TC pairs specify this scope. OD-01–07 and OD-09 and the seven accepted ADRs are unchanged. This approval covers the requested behavior. Release verification and any GitHub reviews are recorded separately.
 
 [RUN-009](TEST_EXECUTION_LOG.md#run-009) passed the local QA gate on `775a1ec`. Revised OD-08 is CLOSED after live rejection, preservation and reactivation checks. The seven previous issue dispositions remain unchanged. CI and merged-main verification are separate release gates. No independent GitHub approval is claimed.
+
+<a id="refinement-acceptance"></a>
+## Refinement acceptance · 29 December 2026
+
+| Gate | Result | Evidence |
+|---|---|---|
+| Integration | Merged | [PR #43](https://github.com/akira-aswell/sports-booking-management-system/pull/43) merged at the verified head after [Actions #17](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52521451770). No submitted GitHub reviews or pending reviewer requests were reported. The normal merge API was used. |
+| QA Gate | PASS | [RUN-009](TEST_EXECUTION_LOG.md#run-009), including the revised OD-08 regression, A01–A18, PostgreSQL 16, 50 concurrent requests and the responsive retest. No remaining blocker identified for the course demo. |
+| Final Acceptance | **Accepted for the local course demo under the authorized release criteria** | Application release [4cc49be](https://github.com/akira-aswell/sports-booking-management-system/commit/4cc49be74ba4f105a95c940a4375061fc777ff3e), [main Actions #18](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52521636191) and [post-merge checks](TEST_EXECUTION_LOG.md#refinement-main). |
+
+This records the outcome of the release checks authorized by Khánh. It does not assert a new human signature or independent GitHub approval. The earlier acceptance of PR #41 remains historical. The follow-up documentation change records the release and carries no application changes.

@@ -8,7 +8,7 @@ The repository contains the React user interface, FastAPI REST backend, PostgreS
 
 > **Project scope:** An educational, locally deployable demonstration. Payments are simulated and do **not** transfer real money. The included venues, users, and bookings are fictional sample data. This version is not production-ready.
 
-The [refinement](docs/sdd/REVIEW_LOG.md#refinement) blocks new reservations on locked sports, assigns stable simulated transfer codes, adds owner filters and unread counts, and lets Admin delete unused sports or create sports while adding courts. See [manual checks](docs/DEMO_AND_QA.md#refinement) and [RUN-009](docs/sdd/TEST_EXECUTION_LOG.md#run-009).
+The [refinement](docs/sdd/REVIEW_LOG.md#refinement) blocks new reservations on locked sports, assigns stable simulated transfer codes, adds owner filters and unread counts, and lets Admin delete unused sports or create sports while adding courts. Application release [4cc49be](https://github.com/akira-aswell/sports-booking-management-system/commit/4cc49be74ba4f105a95c940a4375061fc777ff3e) passed [main CI](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52521636191). See [manual checks](docs/DEMO_AND_QA.md#refinement), [RUN-009](docs/sdd/TEST_EXECUTION_LOG.md#run-009) and [refinement acceptance](docs/sdd/REVIEW_LOG.md#refinement-acceptance).
 
 ## 1. Project objectives
 

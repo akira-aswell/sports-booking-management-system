@@ -352,3 +352,20 @@ Playwright used separate role contexts through Nginx. Temporary runners outside 
 ### Findings and retests
 
 The first PostgreSQL assertion looked for an untruncated CHECK suffix and failed. Checking the validated expression fixed it. The first responsive probe on `abea513` identified squeezed desktop Admin navigation and a mobile hero wider than its grid. CSS corrections passed all 45 combinations on `219fd32` and `775a1ec`. The first timer probe failed because its instrumentation function was never invoked. Calling it before page load allowed the interval assertions to run. These fixes did not change earlier run results. Release evidence is tracked in the [review log](REVIEW_LOG.md#refinement).
+
+<a id="refinement-main"></a>
+### RUN-009 post-merge verification · 29 December 2026 (UTC+07)
+
+[PR #43](https://github.com/akira-aswell/sports-booking-management-system/pull/43) passed [Actions #17](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52521451770) on `2f96ca13c5ddd5d57beb3653a3b1120ed5f6c175`. GitHub merged that exact head into `784dcf4c8411deecfc49836d0da56e466e125bf3`. Application release [4cc49be74ba4f105a95c940a4375061fc777ff3e](https://github.com/akira-aswell/sports-booking-management-system/commit/4cc49be74ba4f105a95c940a4375061fc777ff3e) passed [Actions #18 on main](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52521636191). Backend, frontend and postgres succeeded in both runs. The merge tree matched the PR head. Only documentation changed between the last browser regression on `775a1ec` and the PR head.
+
+| Verification on merged main | Observed |
+|---|---|
+| Fetch, switch to main and pull --ff-only | PASS. Clean local main and origin/main both at 4cc49be. |
+| Backend regression and fresh SQLite migration | PASS. 25 passed in 40.47s, one Starlette deprecation warning. Alembic 0002_complete. |
+| TypeScript and Vite via npm run build | PASS. Node 22 build image, read-only source and index from main, 1598 modules. |
+| Rebuild and start isolated Compose project | PASS. PostgreSQL ready and API healthy before Nginx. Health direct and proxied, Swagger, root and /owner/bookings all returned 200. |
+| PostgreSQL and data preservation | PASS. 8/8 integration checks in 1.09s. SQL completed with all six exception sets empty. The QA database retained all 24 bookings through stack recreation. No existing user volume was attached or modified. |
+| Chrome via Nginx | PASS. Search, completed knockout, cancellation and rejection, owner queues, matching saved code, badge, admin dashboard and health. No HTTP or console errors in this smoke test. |
+| Traceability | PASS. All 90 unique AC/TC pairs agreed in order across the UC files, test catalog, Markdown and CSV. All listed code targets existed. |
+
+The 50-worker and full A01–A18 evidence above belongs to the pre-merge application code. This post-merge smoke check did not generate additional bookings. See [release decision](REVIEW_LOG.md#refinement-acceptance).
