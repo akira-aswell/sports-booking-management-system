@@ -25,7 +25,7 @@
 
 .nav-links { gap:14px; min-width:0 }
 .nav-links a, .nav-account .btn { flex-shrink:0 }
-.nav-account { min-width:0; padding-left:12px }
+.nav-account { flex-shrink:0; padding-left:12px }
 .surface, .field, .field input, .field select, .match-card, .team-collection, .admin-layout > *, .owner-main { min-width:0 }
 .surface, .dash-heading, .detail-head, .court-card-body { overflow-wrap:anywhere }
 .booking-card-top, .notification-item, .sport-row, .registration-row, .score-form, .card-heading, .match-meta { flex-wrap:wrap }
@@ -34,11 +34,13 @@
 .tournament-columns .data-table { min-width:0 }
 .tournament-columns .data-table :is(th,td) { padding:10px 5px }
 .tournament-columns .data-table td:first-child { overflow-wrap:anywhere }
-@media (min-width:781px) and (max-width:1250px) {
+@media (min-width:781px) {
+  .nav-row { width:min(1320px,calc(100% - 42px)) }
   .nav-row { height:auto; min-height:78px; padding-block:12px; flex-wrap:wrap }
-  .nav-links { flex-wrap:wrap }
+  .nav-links { flex-wrap:wrap; justify-content:flex-end }
 }
 @media (max-width:780px) {
+  .hero-art, .hero-copy { min-width:0 }
   .nav-links.show { max-height:calc(100dvh - 68px); overflow-y:auto }
   .nav-links a:not(.btn) { min-height:26px }
   .user-badge { max-width:100% }
@@ -46,6 +48,8 @@
 @media (max-width:520px) {
   .tournament-columns .data-table :is(th,td) { padding:8px 3px; font-size:11px }
   .tournament-columns .data-table td:not(:first-child) { white-space:nowrap }
+  .weekly-row { grid-template-columns:1fr auto 1fr }
+  .weekly-row .check-row { grid-column:1/-1 }
   .sport-row { gap:8px }
   .sport-row .btn { padding:8px }
   .inline-form, .owner-actions, .time-row { flex-wrap:wrap }
