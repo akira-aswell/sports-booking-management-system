@@ -12,3 +12,7 @@
 .transfer-reference { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; font-size:14px }
 .transfer-reference code { overflow-wrap:anywhere; user-select:all; font-weight:700; padding:6px 9px; background:#edf7f4; color:#145544; border-radius:6px }
 .transfer-reference small { color:#275c50 }
+
+.booking-filters { display:flex; align-items:flex-end; flex-wrap:wrap; justify-content:space-between; gap:16px; margin-bottom:22px }
+.booking-filters .field { min-width:min(235px, 100%) }
+.booking-card .status-tag { white-space:normal; height:auto; line-height:1.4 }

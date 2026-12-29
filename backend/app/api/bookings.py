@@ -1,5 +1,7 @@
 from datetime import timedelta, datetime, timezone
-from sqlalchemy import select
+from typing import Literal
+
+from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,20 +45,52 @@ def access_booking(db: Session, booking_id: int, user: User, *, for_update: bool
     return b
 
 
+def owner_scope(query, user: User):
+    if user.role not in (UserRole.OWNER, UserRole.ADMIN):
+        raise HTTPException(403, 'Chỉ chủ sân xem được danh sách đặt sân')
+    if user.role == UserRole.OWNER:
+        query = query.join(Court, Booking.court_id == Court.id).where(Court.owner_id == user.id)
+    return query
+
+
+TAB_FILTERS = {
+    status: Booking.status == status for status in ("PENDING", "CONFIRMED", "CANCELLED", "REJECTED")
+}
+TAB_FILTERS["SUBMITTED"] = and_(Booking.status == "CONFIRMED", Payment.status == "SUBMITTED")
+
+
+@router.get('/owner-counts')
+def owner_counts(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict[str, int]:
+    query = select(
+        func.count().label("ALL"),
+        *(func.count().filter(predicate).label(tab) for tab, predicate in TAB_FILTERS.items()),
+    ).select_from(Booking).outerjoin(Booking.payment)
+    return dict(db.execute(owner_scope(query, user)).mappings().one())
+
+
 @router.get('', response_model=list[BookingOut])
-def list_bookings(scope: str = Query('mine', pattern='^(mine|owner|all)$'), db: Session=Depends(get_db), user: User=Depends(get_current_user)):
-    query = booking_query().order_by(Booking.start_at.desc()).limit(200)
-    if scope == 'owner':
-        if user.role not in (UserRole.OWNER,UserRole.ADMIN):
-            raise HTTPException(403,'Chỉ chủ sân xem được danh sách đặt sân')
+def list_bookings(
+    scope: Literal["mine", "owner", "all"] = "mine",
+    tab: Literal["ALL", "PENDING", "CONFIRMED", "SUBMITTED", "CANCELLED", "REJECTED"] = "ALL",
+    sort: Literal["start_asc", "start_desc", "created_asc", "created_desc"] = "start_desc",
+    limit: int = Query(200, ge=1, le=200), offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db), user: User = Depends(get_current_user),
+):
+    query = booking_query()
+    if scope == "owner":
+        query = owner_scope(query, user)
+    elif scope == "all":
         if user.role != UserRole.ADMIN:
-            query = query.join(Court).where(Court.owner_id == user.id)
-    elif scope == 'all':
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(403,'Chỉ Admin xem tất cả đơn đặt')
+            raise HTTPException(403, 'Chỉ Admin xem tất cả đơn đặt')
     else:
         query = query.where(Booking.player_id == user.id)
-    return [enrich(b) for b in db.scalars(query).all()]
+    if tab == "SUBMITTED":
+        query = query.join(Booking.payment)
+    if tab != "ALL":
+        query = query.where(TAB_FILTERS[tab])
+    column = Booking.start_at if sort.startswith("start") else Booking.created_at
+    order = (column, Booking.id) if sort.endswith("asc") else (column.desc(), Booking.id.desc())
+    return [enrich(b) for b in db.scalars(query.order_by(*order).offset(offset).limit(limit))]
 
 
 @router.post('', response_model=BookingOut, status_code=201)

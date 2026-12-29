@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import select
 
-from app.models import Payment
+from app.models import Booking, CourtAllocation, Notification, Payment
 from app.services.payments import transfer_reference
 
 
@@ -75,3 +75,63 @@ def test_legacy_payment(client, db, auth, order, legacy):
     assert submitted.json()["payment_reference"] == expected
     db.refresh(payment)
     assert payment.reference == expected
+
+
+def test_owner_tabs_and_sort_precede_limit(client, db, auth, order):
+    owner, other = auth(), auth("owner2@tests.example.com")
+    first = db.get(Booking, order["id"])
+    for i in range(1, 206):
+        start = first.start_at + timedelta(days=i)
+        # Ties in creation time must not duplicate rows across pages.
+        row = Booking(court_id=first.court_id, player_id=first.player_id, start_at=start,
+                      end_at=start + timedelta(hours=1), created_at=first.created_at - timedelta(days=i // 2),
+                      total_amount=100, status={1: "CONFIRMED", 2: "CANCELLED", 3: "REJECTED",
+                                                4: "CONFIRMED"}.get(i, "PENDING"))
+        row.payment = Payment(amount=100, status="SUBMITTED" if i in (1, 2) else "UNPAID")
+        db.add(row)
+    db.commit()
+    counts = "/api/bookings/owner-counts"
+    assert client.get(counts, headers=owner).json() == {
+        "PENDING": 202, "CONFIRMED": 2, "SUBMITTED": 1, "CANCELLED": 1, "REJECTED": 1, "ALL": 206,
+    }
+    assert client.get(counts, headers=other).json()["ALL"] == 0
+    assert client.get(counts, headers=auth("player@tests.example.com")).status_code == 403
+    url = "/api/bookings?scope=owner&"
+
+    def ids(params):
+        result = client.get(url + params, headers=owner)
+        assert result.status_code == 200
+        return [b["id"] for b in result.json()]
+
+    assert ids("tab=SUBMITTED") == [2]
+    assert ids("tab=CONFIRMED") == [5, 2]
+    assert ids("tab=REJECTED") == [4]
+    assert ids("tab=CANCELLED") == [3]
+    assert ids("tab=PENDING&sort=start_asc&limit=2") == [1, 6]
+    assert ids("tab=PENDING&sort=start_asc&offset=200") == [205, 206]
+    assert ids("sort=start_desc&limit=2") == [206, 205]
+    assert ids("sort=created_desc&limit=2") == [2, 1]
+    assert ids("sort=created_asc&limit=2") == [205, 206]
+    assert ids("sort=created_asc&offset=2&limit=2") == [203, 204]
+    for bad in ("sort=bad", "limit=201", "offset=-1", "tab=PAID"):
+        assert client.get(url + bad, headers=owner).status_code == 422
+
+
+@pytest.mark.parametrize("action", ["reject", "cancel"])
+def test_distinct_decisions_and_notifications(client, db, auth, order, action):
+    path = f"/api/bookings/{order['id']}/"
+    owner, player = auth(), auth("player@tests.example.com")
+    if action == "reject":
+        result = client.post(path + action, headers=owner).json()
+        assert (result["status"], result["payment_status"]) == ("REJECTED", "UNPAID")
+        title, target = "Đơn đặt sân bị từ chối", order["player_id"]
+    else:
+        assert client.post(path + "approve", headers=owner).status_code == 200
+        assert client.post(path + "payment-submit", headers=player).status_code == 200
+        result = client.post(path + action, headers=player).json()
+        assert (result["status"], result["payment_status"]) == ("CANCELLED", "REFUND_REVIEW")
+        title, target = "Đơn đặt sân đã hủy", db.get(Booking, order["id"]).court.owner_id
+    assert db.scalar(select(CourtAllocation.active)) is False
+    event = db.scalar(select(Notification).order_by(Notification.id.desc()))
+    assert event.user_id == target and event.title == title
+    assert client.post(path + action, headers=owner).status_code == 409

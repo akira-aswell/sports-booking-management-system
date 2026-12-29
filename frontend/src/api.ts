@@ -31,6 +31,6 @@ export const tomorrowVietnam = () => new Date(Date.now() + 7 * 3600_000 + 24 * 3
 export const toVietnamISO = (localDateTime: string) => `${localDateTime}:00+07:00`
 export const localVietnamInput = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).toISOString().slice(0, 16)
 export const tomorrowEveningInput = () => `${tomorrowVietnam()}T18:00`
-export const bookingStatus = (s: string) => ({PENDING:'Chờ duyệt', CONFIRMED:'Đã duyệt', CANCELLED:'Đã hủy', REJECTED:'Bị từ chối'}[s] || s)
+export const bookingStatus = (s: string) => ({PENDING:'Chờ chủ sân duyệt', CONFIRMED:'Đã xác nhận', CANCELLED:'Đơn đặt sân đã bị hủy', REJECTED:'Chủ sân từ chối yêu cầu đặt sân'}[s] || s)
 export const paymentStatus = (s: string) => ({UNPAID:'Chưa thanh toán',SUBMITTED:'Chờ xác minh (demo)',PAID:'Đã xác nhận (demo)',REFUND_REVIEW:'Cần xử lý hoàn tiền'}[s] || s)
 export const tournamentStatus = (s: string) => ({OPEN:'Đang nhận đội',IN_PROGRESS:'Đang thi đấu',COMPLETED:'Đã kết thúc',CANCELLED:'Đã hủy'}[s] || s)
