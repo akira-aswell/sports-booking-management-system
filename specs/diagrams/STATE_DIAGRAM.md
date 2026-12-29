@@ -18,7 +18,7 @@ No automated COMPLETED or expiry transition is implemented in the inspected book
 stateDiagram-v2
  [*] --> UNPAID: booking created
  UNPAID --> SUBMITTED: confirmed booking reference
- SUBMITTED --> SUBMITTED: replace reference
+ SUBMITTED --> SUBMITTED: resubmit same reference
  SUBMITTED --> PAID: owner verifies demo reference
  SUBMITTED --> REFUND_REVIEW: cancel booking
  PAID --> REFUND_REVIEW: cancel booking

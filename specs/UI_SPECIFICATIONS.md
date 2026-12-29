@@ -15,3 +15,11 @@
 | /admin | Admin | Catalog and full admin overview/user controls | UC-016/017 |
 
 Do not infer an operation is authorized just because a button is hidden. The backend is the authority. See [browser acceptance](../docs/sdd/TEST_EXECUTION_LOG.md#run-008) for the integrated build. Demo payment must be labeled simulated.
+
+## Refinement
+
+- Show a suspension notice instead of slots or checkout on locked sports, including after a stale checkout fails.
+- Owner defaults to Cần duyệt ordered by earliest rental. Offer six counted filters, four sorts and paging per [API](API_CONTRACTS.md). Show order ID, player, court, creation and rental times in Vietnam, amount, booking and payment states and a copyable code for both parties.
+- Pending owner actions are Duyệt and Từ chối. Offer owner cancellation only for future confirmed orders and player cancellation for future pending or confirmed orders. Confirm destructive actions and distinguish rejection from cancellation. Keep unpaid rescheduling policy.
+- Poll the private badge every 30 seconds. Refresh on login, focus and mark-read. Clear on logout. Cap at 99+ and hide zero.
+- Admin can add and select a new sport during court creation and confirm deletion in the catalog. Explain invalid names and references in Vietnamese.

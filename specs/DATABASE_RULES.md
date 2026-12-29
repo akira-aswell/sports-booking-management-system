@@ -4,10 +4,10 @@ DB-01–DB-10 cover the integrated demo. See the [decision register](OPEN_DECISI
 
 | ID | Invariant | Enforcement / evidence target |
 |---|---|---|
-| DB-01 | Unique email and sport name; valid references among users, sports and courts | Initial schema, ORM, API tests UC-001/004/016 |
+| DB-01 | Unique email and trimmed sport name, RESTRICT deletion for courts and tournaments, valid references among users, sports and courts | Initial schema, ORM, API tests UC-001/004/016 |
 | DB-02 | Court prices and opening hours valid; one weekly interval per court/weekday | Initial migration/validation; UC-004/005 |
 | DB-03 | Booking and allocation start precede end; booking amount nonnegative | 0002_complete check constraints |
-| DB-04 | Each payment refers to one booking; no second payment row for same booking | Unique payments.booking_id and FK |
+| DB-04 | Each payment refers to one booking; no second payment row for same booking. Store generated reference (varchar 100) once, preserving historical values | Unique payments.booking_id and FK |
 | DB-05 | Allocation has exactly one non-null booking_id or match_id; each reference unique | ck_allocation_single_source, UNIQUE keys |
 | DB-06 | For same court no active half-open allocation overlaps | PostgreSQL btree_gist, no_active_allocation_overlap |
 | DB-07 | Allocation end = business end + buffer; fee excludes buffer | Scheduling service and booking/match API; application invariant |
@@ -16,7 +16,7 @@ DB-01–DB-10 cover the integrated demo. See the [decision register](OPEN_DECISI
 | DB-10 | Team registration unique by tournament/team; two match teams distinct | 0002_complete unique/check constraints |
 
 ## Concurrency strategy
-1. Obtain a PostgreSQL row lock on the court; expire cached hours/maintenance.
+1. Obtain a PostgreSQL row lock on the court; expire cached hours/maintenance. For new bookings only, read current sport under FOR SHARE until commit.
 2. Check the requested interval against business rules and active occupancy.
 3. Insert/update allocation in the same transaction as booking or match.
 4. PostgreSQL exclusion constraint rejects overlaps at DB level even if an application precheck races; return 409 and roll back.

@@ -69,3 +69,8 @@ These are prior execution records. No application tests were rerun during this d
 | [RUN-007](TEST_EXECUTION_LOG.md#run-007), 22 Dec · `37b2bca` | **PASS within scope**. All 10 pytest tests and A11–A17 passed with supplemental API and SQL checks. PostgreSQL 16.16 reached `0002_complete` with `btree_gist` and `no_active_allocation_overlap`. TC-007-03 used court 10, booking 9. | Chromium used Uvicorn directly, bypassing the Compose gateway. The three earlier 404 failures did not recur. |
 
 Both TC-007-03 reports record one HTTP 201, 49 HTTP 409, one active allocation for the tested slot and zero active overlap pairs. The [Sprint 2 checklist](../DEMO_AND_QA.md) records rehearsal feedback and defers A11–A17. RUN-007 covers those seven scenarios separately. The formal Sprint 2 browser run (RUN-004) remains **NOT RUN**.
+
+<a id="refinement"></a>
+## Final refinement scope · 2026-12-29
+
+Khánh (Leader/Architecture) confirmed team approval in the implementation request after PR #42. It covers the revised OD-08, automatic demo references, owner queues and actions, private unread badges, safe catalog maintenance, UI cleanup and PostgreSQL CI. The 14 additional AC/TC pairs specify this scope. OD-01–07 and OD-09 and the seven accepted ADRs are unchanged. This approval covers the requested behavior. Release verification and any GitHub reviews are recorded separately.
