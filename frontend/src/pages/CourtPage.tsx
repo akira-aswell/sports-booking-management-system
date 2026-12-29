@@ -27,7 +27,7 @@ export function CourtPage() {
 
   useEffect(() => {
     let current = true
-    setLoading(true); setError(null); setCourt(null)
+    setLoading(true); setError(null); setCourt(null); setAvailability(null); setChosen(null)
     request<CourtDetail>(`/courts/${id}`)
       .then(c => { if (current) { setCourt(c); setDuration(c.min_duration_minutes) } })
       .catch(e => { if (current) setError(e.message) })

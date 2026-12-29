@@ -37,7 +37,8 @@
 @media (min-width:781px) {
   .nav-row { width:min(1320px,calc(100% - 42px)) }
   .nav-row { height:auto; min-height:78px; padding-block:12px; flex-wrap:wrap }
-  .nav-links { flex-wrap:wrap; justify-content:flex-end }
+  .nav-links { flex-wrap:wrap; justify-content:flex-end; gap:10px }
+  .nav-links > a:not(.btn) { gap:5px; font-size:12px }
 }
 @media (max-width:780px) {
   .hero-art, .hero-copy { min-width:0 }
@@ -52,6 +53,6 @@
   .weekly-row .check-row { grid-column:1/-1 }
   .sport-row { gap:8px }
   .sport-row .btn { padding:8px }
-  .inline-form, .owner-actions, .time-row { flex-wrap:wrap }
+  .inline-form, .owner-actions { flex-wrap:wrap }
   .inline-form > *, .action-row > *, .inline-form select { max-width:100%; min-width:0 }
 }

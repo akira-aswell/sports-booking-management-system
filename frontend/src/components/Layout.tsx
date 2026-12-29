@@ -17,7 +17,8 @@ export function Layout() {
    let controller: AbortController | undefined
    async function update() {
      controller?.abort()
-     const {signal} = controller = new AbortController()
+     controller = new AbortController()
+     const {signal} = controller
      try {
        const {count} = await request<{count:number}>('/notifications/unread-count', {signal}, token)
        if (!signal.aborted && account) setUnread({account, count})
