@@ -1,6 +1,6 @@
 # Test execution and evidence log
 
-**Current evidence.** [RUN-008](#run-008) covers the integrated demo and repeats the affected scenarios after fixes. Earlier entries describe their original dates and revisions. RUN-004 remains NOT RUN for its historical Sprint 2 candidate.
+**Current evidence.** [RUN-009](#run-009) covers the refinement. [RUN-008](#run-008) covers the integrated demo and repeats the affected scenarios after fixes. Earlier entries describe their original dates and revisions. RUN-004 remains NOT RUN for its historical Sprint 2 candidate.
 
 Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/002). PostgreSQL version: 16.16 (RUN-003). Migration revision: `0002_complete` (RUN-003); RUN-001/002 use SQLite `create_all` fixtures. RUN-005A–D: commit `ae9caa6b2d74bb67b63ac27c2371a1fd1c6cf190`, PostgreSQL 16.2 for allocation checks. RUN-006: commit `b86d37bab5b2b1e21cf33b9cd7ee89052c1e9d8f` (SQLite). Runner/date: see each run.
 
@@ -18,6 +18,7 @@ Environment / OS: see each run below. Repository commit SHA: `77782b0` (RUN-001/
 | RUN-006 | Full regression on main after PR #33 | FAIL | RUN-006 below | 7 passed, 3 failed, 2 warnings |
 | RUN-007 | Integrated Sprint 1–3 regression, A11–A17 and PostgreSQL checks | PASS within the tested scope | [22 December evidence](#run-007) | Stale member response and constraint lookup needed review |
 | RUN-008 | Integrated demo, 76 TC expectations, A01–A18 and database checks | PASS after corrections | [29 December evidence](#run-008) | [Issue dispositions](../TEST_RESULTS.md#known-issues) |
+| RUN-009 | Post-PR #42 regression, 14 new cases and A01–A18 | PASS locally after fixes | [Refinement evidence](#run-009) | CI and merge tracked separately |
 
 ## Gate decisions
 See the [approval source and release decision](REVIEW_LOG.md#approvals). RUN-007 superseded the router blocker in RUN-005 and RUN-006. RUN-008 verifies the subsequent corrections.
@@ -312,3 +313,42 @@ The [matrix](../../specs/TRACEABILITY_MATRIX.md) records the individual assertio
 | Running QA stack with identical application files | PASS | The Nginx health request returned ok. Alembic reported `0002_complete` at head. SQL found zero overlapping active allocations. |
 
 The earlier A01–A18 and 50-worker results above remain tied to their tested revisions. The post-merge check reused the running QA stack. See the [Final Acceptance decision](REVIEW_LOG.md#acceptance).
+
+<a id="run-009"></a>
+## RUN-009
+
+**29 December 2026, UTC+07. Local gate PASS after corrections.** Baseline `784dcf4c8411deecfc49836d0da56e466e125bf3` passed 15 pytest tests and a fresh invocation of npm run build in the Node 22 build image. The latest application tested was [775a1ecbf98b34935e3ae05a816b603cd53bd796](https://github.com/akira-aswell/sports-booking-management-system/commit/775a1ecbf98b34935e3ae05a816b603cd53bd796). Changes to documentation after this revision are recorded separately. The original 76 matrix results retain their run IDs. This run adds 14 pairs and repeats the automated suite and A01–A18. It does not claim 90 separate pytest tests.
+
+### Environment and commands
+
+Windows PowerShell, Python 3.14.3 on the host, Playwright 1.66.1 and headless Chrome 159.0.8154.113. Compose v5.7.1 used project `datsan-qa009`, an isolated override with QA-only image tags, volume `datsan-qa009-pg-20261229` and DB `datsan_qa009`. Loopback ports 15439 for PostgreSQL 16.16, 18009 for Python 3.12.16 and 15179 for Nginx 1.27.5. No user DB or existing .env was used for QA. Commands below omit the private local override path and connection settings.
+
+| Check | Expected | Observed |
+|---|---|---|
+| Backend · `python -m pytest -q -p no:cacheprovider` from backend | Existing and new tests pass | PASS 25/25 in 58.11s. Starlette TestClient deprecation warning. The former OD-08 test checks the new lock then reactivates before its original off-grid and fee assertions. |
+| `python -m alembic upgrade head` and `current` against isolated SQLite | Two upgrades to head | PASS 0002_complete |
+| Compose `up -d --build --wait` and frontend `npm run build` | TypeScript, Vite, fresh migration, seed, healthy API before Nginx | PASS. Fresh volume created on the first build. Frontend rebuilt for layout corrections. No npm lint or test script defined. Direct health, Swagger, proxied health, root and /owner/bookings returned 200. Nginx config valid, no 502 observed. OpenAPI exposed 51 operations on 44 paths. |
+| PostgreSQL `alembic current`, `pg_isready`, repeat `python -m app.seed` | Head, ready, no duplicate rows | PASS. Before and after repeated seed, counts were 7 users, 6 sports, 12 courts, 8 bookings, 8 payments, 11 allocations, 6 teams, 2 tournaments and 6 matches. |
+| `psql -X -v ON_ERROR_STOP=1` with [SQL](DB_VERIFICATION.sql) | Extension and constraints present, no invariant violations | PASS 0002_complete, btree_gist, four validated CHECKs and no_active_allocation_overlap. Six exception queries empty after the browser and concurrency runs. A payment discrepancy inside an uncommitted QA transaction caused psql exit 3. Disconnect rolled it back and mismatch count returned to zero. |
+| `python -m pytest -q backend/integration/postgres.py` with QA DATABASE_URL | Live PostgreSQL FK, CHECK and exclusion probes | PASS 8/8. Sport RESTRICT references from courts and tournaments only. SQLSTATE 23503, 23514 and 23P01. Booking–booking, both booking–match orders and match–match blocked. Inactive overlap allowed in savepoints. |
+
+**TC-007-03.** On `775a1ec`, ran `python scripts/verify_pg_concurrency.py --base http://127.0.0.1:18009/api --court 1 --workers 50 --date 2027-02-13`. Availability checked the free interval 18:00–19:00 UTC+07. Expected and observed one HTTP 201 and 49 HTTP 409. Independent SQL counted one active allocation (booking 24) at those exact endpoints and zero active overlap pairs across all courts. Wall time 2.925 seconds including setup. The earlier 12 February slot on `abea513` gave the same distribution for booking 9 in 3.179 seconds. QA fixtures stay in the separate volume.
+
+### Browser and API evidence
+
+Playwright used separate role contexts through Nginx. Temporary runners outside the tracked tree exercised the [checklist](../DEMO_AND_QA.md#refinement) with HTTP checks for denied operations and SQL checks for persistence. The following observations are from the repeat on `775a1ec`.
+
+| Expected scenarios | Observed result |
+|---|---|
+| A01–A04, A09–A10 · discovery, available and occupied slots, conflicts and owner edits | PASS. Court 15 opened at 07:00 on 4 February 2027. Maintenance 2 disabled 09:00. Visitor filters found only that court. Two players chose 18:00. Order 17 returned 201 PENDING/UNPAID, second checkout showed 409 and cleared. Conflicting maintenance and hours returned 409. |
+| A05–A08, A18 · approval, simulated payment, release and private notification | PASS. Both clipboards read CL-HD-LEQUANGNAM-0017. Confirmation produced SUBMITTED then PAID. Player cancellation produced CANCELLED/REFUND_REVIEW. Rebooking the released slot succeeded. Owner dismissed then confirmed rejection of 18. SQL found both allocations inactive. Notification 45 stayed read on reload and badge fell from 14 to 13. Other owner and player received 403. |
+| A11–A13 · roster, tournament registration and draw | PASS. Team 11 received member 32 in POST, GET and UI. Four teams registered and were approved for each event. Tournament 5 produced fixtures 16–21. Tournament 6 produced semifinals 22–23. |
+| A14–A16 · conflicts, standings and knockout | PASS. Court 1 on 10 February 2027 held booking 19 and match 16 in adjacent slots. Booking over match, match over booking, match over match and same team on court 5 returned 409. Scores 3–1, 1–0 and 1–1 gave points 4/4/0/0 and differences +2/+1/−1/−2 in UI and API. Semifinal winners advanced to match 24. Its 2–1 score closed the knockout. |
+| A17 and UC-016 · account and catalog | PASS. Dashboard matched 9 users. Admin locked disposable user 9. Existing session and new login returned 401. Deleted unused sport 10 after confirmation. Created sport 12 inline and verified auto-selection on court 16. Duplicate and referenced deletion gave 409. |
+| Revised OD-08 · no bypass | PASS. Locked sport 12 disappeared from discovery. Court 16 showed suspension without checkout. Stale UI and direct API returned 409, order 20 stayed intact. Order 21 succeeded after unlock. Pytest also checked absence of side effects on all four tables. |
+| UC-008–011 · queues, actions and badge | PASS. Checked all tabs and sort directions. API test used 206 orders. Browser clock advanced past a start and hid cancellation for both roles while leaving unpaid player rescheduling available. New account had no old badge. Focus, read and 30s polling updated the count. Instrumentation observed one interval then zero on logout. UI-only fixture 101 showed 99+ on desktop and mobile. API test independently counted 102 events beyond the list cap. |
+| NFR-06 · responsive and developer text | PASS. Nine pages at 360×800, 390×844, 768×1024, 1366×768 and 1920×1080. Search, detail, owner form and queues, notifications, admin, organizer, teams and standings had no measured page overflow, button overlap or developer text. Admin table has its own scroll region. Native confirmation dialogs exercised separately. No unexpected HTTP or console errors. Expected 409s produced matching browser resource messages. |
+
+### Findings and retests
+
+The first PostgreSQL assertion looked for an untruncated CHECK suffix and failed. Checking the validated expression fixed it. The first responsive probe on `abea513` identified squeezed desktop Admin navigation and a mobile hero wider than its grid. CSS corrections passed all 45 combinations on `219fd32` and `775a1ec`. The first timer probe failed because its instrumentation function was never invoked. Calling it before page load allowed the interval assertions to run. These fixes did not change earlier run results. Release evidence is tracked in the [review log](REVIEW_LOG.md#refinement).

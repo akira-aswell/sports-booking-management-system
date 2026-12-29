@@ -74,3 +74,5 @@ Both TC-007-03 reports record one HTTP 201, 49 HTTP 409, one active allocation f
 ## Final refinement scope · 2026-12-29
 
 Khánh (Leader/Architecture) confirmed team approval in the implementation request after PR #42. It covers the revised OD-08, automatic demo references, owner queues and actions, private unread badges, safe catalog maintenance, UI cleanup and PostgreSQL CI. The 14 additional AC/TC pairs specify this scope. OD-01–07 and OD-09 and the seven accepted ADRs are unchanged. This approval covers the requested behavior. Release verification and any GitHub reviews are recorded separately.
+
+[RUN-009](TEST_EXECUTION_LOG.md#run-009) passed the local QA gate on `775a1ec`. Revised OD-08 is CLOSED after live rejection, preservation and reactivation checks. The seven previous issue dispositions remain unchanged. CI and merged-main verification are separate release gates. No independent GitHub approval is claimed.
