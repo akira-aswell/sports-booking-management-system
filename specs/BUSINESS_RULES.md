@@ -6,7 +6,7 @@
 | RULE-002 | Backend validates JWT, active account and role; court and booking ownership are checked independently of UI guards. | UC-002, UC-004, UC-008, UC-009, UC-010 |
 | RULE-003 | Discovery lists active courts associated with active sports. Only owner/admin may mutate courts. | UC-003, UC-004 |
 | RULE-004 | Weekly hours have one interval per weekday; start precedes end. Maintenance temporarily blocks slots. | UC-005, UC-006 |
-| RULE-005 | Booking start/end must include timezone, be future, within same Vietnam-local calendar day, positive and no more than 4 hours; integer-minute duration must meet court minimum and be a multiple of 30. | UC-007, UC-009, UC-014 |
+| RULE-005 | Start/end must include timezone and fall on the same Vietnam-local day in the future. Duration must be positive, meet the court minimum, be an exact multiple of 30 minutes and never exceed 4 hours. API starts may be off-grid (OD-04). | UC-007, UC-009, UC-014 |
 | RULE-006 | Active court, opening hours, maintenance and active allocations must be checked before allocation. Occupancy includes court buffer after end; adjacent half-open intervals without buffer do not overlap. | UC-006, UC-007, UC-009, UC-014 |
 | RULE-007 | Creation holds the slot at PENDING, creates UNPAID payment and sends owner notification atomically. PostgreSQL prevents overlapping active allocations for a court. | UC-007 |
 | RULE-008 | Only owning owner/admin approve or reject a pending request. Rejection and cancellation release its allocation. | UC-008, UC-009 |

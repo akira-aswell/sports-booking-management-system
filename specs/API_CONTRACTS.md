@@ -24,12 +24,12 @@ Base `/api`; JSON; protected calls use bearer JWT. Running OpenAPI `/docs` and s
 | POST /bookings/{booking_id}/payment-confirm | Owning owner/Admin | 200 PAID; UC-010 |
 | GET /notifications; POST /notifications/{notification_id}/read | Authenticated recipient | 200; UC-011 |
 | GET/POST /teams; GET /teams/{team_id} | Authenticated; detail captain/Admin | team list/create/detail; UC-012 |
-| POST /teams/{team_id}/members; DELETE /teams/{team_id}/members/{member_id} | Captain/Admin | 200/204; UC-012 |
+| POST /teams/{team_id}/members; DELETE /teams/{team_id}/members/{member_id} | Captain/Admin | POST returns 200 with the updated roster including the assigned member ID. DELETE returns 204. UC-012 |
 | GET /tournaments; GET /tournaments/{id}; GET /tournaments/{id}/registrations | Public | directory/detail/entries; UC-013 |
 | POST /tournaments; PATCH /tournaments/{id}/status | Organizer/Admin; owning organizer for status | create/change state; UC-013/015 |
 | POST /tournaments/{id}/register | Captain/Admin | 201; UC-013 |
 | POST /tournaments/{id}/registrations/{registration_id}/approve or /reject | Owning organizer/Admin | 200; UC-013 |
-| POST /tournaments/{id}/generate-fixtures; POST /tournaments/{id}/matches/{match_id}/schedule | Owning organizer/Admin | 200; UC-014 |
+| POST /tournaments/{id}/generate-fixtures; POST /tournaments/{id}/matches/{match_id}/schedule | Owning organizer/Admin | 200. Scheduled match includes the assigned court ID and matching name, including after a move. UC-014 |
 | GET /tournaments/{id}/matches; GET /tournaments/{id}/standings | Public | fixtures / standings; UC-014/015 |
 | POST /tournaments/{id}/matches/{match_id}/score | Owning organizer/Admin | 200; UC-015 |
 | GET /admin/overview; GET /admin/users; PATCH /admin/users/{user_id}/active | Admin | 200; UC-017 |

@@ -107,7 +107,7 @@ Example **simulated** payment submission:
 | GET | `/teams` | Authenticated | List teams captained by the current user (Admin: all) |
 | POST | `/teams` | Authenticated | Create a team |
 | GET | `/teams/{team_id}` | Team captain, Admin | Team details |
-| POST | `/teams/{team_id}/members` | Team captain, Admin | Add named team member |
+| POST | `/teams/{team_id}/members` | Team captain, Admin | Return the team with the new member and assigned ID in `members` |
 | DELETE | `/teams/{team_id}/members/{member_id}` | Team captain, Admin | Remove team member |
 | GET | `/tournaments` | Public | List tournaments |
 | POST | `/tournaments` | Organizer, Admin | Create tournament |
@@ -119,7 +119,7 @@ Example **simulated** payment submission:
 | POST | `/tournaments/{id}/registrations/{registration_id}/reject` | Owning organizer, Admin | Reject application |
 | POST | `/tournaments/{id}/generate-fixtures` | Owning organizer, Admin | Generate round-robin or knockout fixtures |
 | GET | `/tournaments/{id}/matches` | Public | List fixtures, schedules, and results |
-| POST | `/tournaments/{id}/matches/{match_id}/schedule` | Owning organizer, Admin | Assign court, start, and end time |
+| POST | `/tournaments/{id}/matches/{match_id}/schedule` | Owning organizer, Admin | Assign court and interval. Return the current court ID and name |
 | POST | `/tournaments/{id}/matches/{match_id}/score` | Owning organizer, Admin | Submit match score |
 | GET | `/tournaments/{id}/standings` | Public | View calculated standings |
 

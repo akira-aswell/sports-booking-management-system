@@ -112,7 +112,7 @@ Execution protocol: use an isolated demo DB, create known fixtures, capture actu
 
 | Test ID | AC | Setup / data | Action | Expected |
 |---|---|---|---|---|
-| TC-012-01 | UC-012-AC-01 | Authenticated user | Create team and add member | 201 then 200 |
+| TC-012-01 | UC-012-AC-01 | Authenticated user | Create team and add member | 201 then 200 with the updated roster including the new member and ID, consistent with GET |
 | TC-012-02 | UC-012-AC-02 | Existing member name | Add same name with case change | 409 |
 | TC-012-03 | UC-012-AC-03 | Non-captain non-admin | Modify roster | 403 |
 | TC-012-04 | UC-012-AC-04 | 40 members | Add one | 409 |
