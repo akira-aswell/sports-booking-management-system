@@ -10,15 +10,17 @@ export async function request<T>(path: string, options: RequestInit = {}, token?
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {})
     }
-  })
+  }).catch(() => { throw new ApiError(0, 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.') })
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     const message = data?.detail
-    throw new ApiError(response.status,
-      typeof message === 'string' ? message : Array.isArray(message)
-        ? message.map((m: { msg?: string }) => m.msg || 'Dữ liệu không hợp lệ').join('; ')
-        : `Lỗi HTTP ${response.status}`)
+    if (response.status >= 500) throw new ApiError(response.status, 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại.')
+    if (response.status === 422 && path.startsWith('/sports')) {
+      throw new ApiError(422, 'Tên môn cần từ 2 đến 100 ký tự.')
+    }
+    throw new ApiError(response.status, typeof message === 'string'
+      ? message : 'Thông tin chưa hợp lệ. Vui lòng kiểm tra và thử lại.')
   }
   return data as T
 }

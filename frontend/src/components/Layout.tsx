@@ -52,5 +52,5 @@ export function Layout() {
  <div className="nav-account">{user?<><span className="user-badge"><CircleUserRound size={16}/>{user.full_name}</span><button className="btn btn-ghost btn-small" type="button" onClick={()=>{logout();setOpen(false)}}><LogOut size={15}/>Đăng xuất</button></>:<><Link className="btn btn-ghost btn-small" to="/login" onClick={()=>setOpen(false)}><LogIn size={16}/>Đăng nhập</Link><Link className="btn btn-primary btn-small" to="/register" onClick={()=>setOpen(false)}>Tạo tài khoản</Link></>}</div>
  </nav></div></header>
  <main className="main-content"><Outlet context={{refreshUnread: () => setRefresh(n=>n+1)}}/></main>
- <footer className="site-footer"><div className="container footer-row"><div><strong>DatSân</strong> · Đặt sân và tổ chức giải đấu</div><div>Phiên bản đầy đủ phục vụ demo học tập · Thanh toán mô phỏng</div></div></footer></div>
+ <footer className="site-footer"><div className="container footer-row"><div><strong>DatSân</strong> · Đặt sân và tổ chức giải đấu</div><div>Thanh toán mô phỏng · Không chuyển tiền thật</div></div></footer></div>
 }

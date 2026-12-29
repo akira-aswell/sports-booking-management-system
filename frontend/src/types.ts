@@ -13,7 +13,6 @@ export type CourtInput = Pick<Court,'name'|'sport_id'|'address'|'district'|'desc
 export type BookingStatus = 'PENDING'|'CONFIRMED'|'CANCELLED'|'REJECTED'
 export interface Booking { id:number; court_id:number; player_id:number; start_at:string; end_at:string; status:BookingStatus; total_amount:string; note:string; created_at:string; court_name:string; player_name:string; payment_status:string; payment_reference:string }
 export interface NotificationItem { id:number; title:string; message:string; read:boolean; created_at:string }
-// Contracts reserved for Sprint 3; no corresponding routes are enabled here.
 export interface TeamMember { id:number; name:string; jersey_number:number|null }
 export interface Team { id:number; captain_id:number; captain_name:string; name:string; description:string; members:TeamMember[] }
 export interface Tournament { id:number; organizer_id:number; sport_id:number; sport_name:string; organizer_name:string; name:string; description:string; format:'ROUND_ROBIN'|'KNOCKOUT'; status:'OPEN'|'IN_PROGRESS'|'COMPLETED'|'CANCELLED'; max_teams:number; approved_teams:number; starts_at:string; ends_at:string; location:string }
