@@ -1,18 +1,46 @@
 # Specification and engineering review log
 
-No approvals are recorded. Suggested reviewers are Khoa or the stakeholder delegate for business requirements and Khánh for architecture. Each reviewer must confirm their own decision.
+## Approvals
 
-| Review ID | Scope | Business reviewer/date | Technical reviewer/date | Walkthrough / notes | Decision / PR |
-|---|---|---|---|---|---|
-| REV-001 | Sprint 1 baseline | Pending | Pending | Not held | Pending |
-| REV-002 | Sprint 2 booking, DB, payment and notifications | Pending | Pending | Not held | Pending |
-| REV-003 | Sprint 3 teams, tournaments, Admin and integration | Pending | Pending | [Review materials](#rev-003-review-materials) prepared. Walkthrough pending. | Pending |
+**Team consensus confirmed by Khánh (Project Leader) on 29 December 2026.**
+
+Khánh confirmed the agreement of all six team members for the local course demonstration. The scope covers architecture (Khánh), database (Hùng), backend (Tuấn), frontend (Vinh), booking and integration (Vũ), and business analysis and QA (Khoa). This record relies on the Leader's confirmation. It makes no claim of individual signatures, a meeting or separate GitHub reviews.
+
+| Review | Approved scope on 2026-12-29 | Business | Technical | Evidence |
+|---|---|---|---|---|
+| REV-001 | Sprint 1 · BR-001–003 and catalog in BR-007 · UC-001–006, UC-016 | Approved | Approved | Identity, roles, active catalog, discovery, owner forms, hours and maintenance. A01–A02 and A09–A10. |
+| REV-002 | Sprint 2 · BR-004–005 and occupancy extensions to UC-005/006 · UC-007–011 | Approved | Approved | Booking, conflicts, payment markers, cancellation, changes and notifications. A03–A08, A18 and TC-007-03. |
+| REV-003 | Sprint 3 · BR-006 and administration in BR-007 · UC-012–015, UC-017 | Approved | Approved | Roster integrity, registration, fixtures, scheduling, scores, Admin and integrated Compose. A11–A17 and PostgreSQL mixed allocation checks. |
+
+- **Development Approval — Approved** on 2026-12-29 by the consensus above. Scope includes [7 business requirements](../../specs/business-requirements/README.md), [17 use cases and 76 acceptance criteria](../../specs/use-cases/README.md), the agreed technical scope and the seven [accepted ADRs](../adr/).
+- **QA Approval — Approved** on 2026-12-29 by the same confirmation for the [76 test cases](TEST_CASES.md), defect verification and demo acceptance subject to technical checks. [RUN-008](TEST_EXECUTION_LOG.md#run-008) records actual executions separately.
+- **OD-01–09 — CLOSED** on 2026-12-29 following implementation checks. The [register](../../specs/OPEN_DECISIONS.md) records the compatibility decisions from REV-003. This retains the existing local scope for booking holds, buffer handling, start times, team conflicts, simulated payment and direct court access.
+- **ADR-001–007 — Accepted** on 2026-12-29 following comparison with the deployed architecture. PostgreSQL and shared allocation protect booking and match occupancy. FastAPI enforces authorization, React uses the API through Nginx and Compose, and demo payments remain independent.
+
+## Acceptance
+
+| Gate | Decision | Basis |
+|---|---|---|
+| Development | Approved for integration | [Implementation and fixes](../TEST_RESULTS.md#known-issues), verified API/UI contracts, 15 passing pytest functions, unchanged migration history and no outstanding critical defect in scope. |
+| QA Gate | PASS for the local demo | [RUN-008](TEST_EXECUTION_LOG.md#run-008), [76 mapped expectations](../../specs/TRACEABILITY_MATRIX.md), A01–A18, fresh Compose, PostgreSQL checks and resolved findings. |
+| Final Acceptance | Awaiting integration verification | Verify PR checks, required GitHub reviews, the merge and CI on main before recording the final decision. |
+
+The review covers the educational demo with fictional fixtures, manual handling of pending bookings and simulated payments. [Deployment limitations](../LIMITATIONS_AND_DEPLOY.md) remain in force. GitHub rules apply independently of team approval.
+
+## Change record
+
+| Date | Scope | Change and rationale | Source |
+|---|---|---|---|
+| 2026-12-29 | REV-001–003, OD-01–09, ADR-001–007 | Ratified the reconstructed baseline and compatibility decisions after tracing requirements through tests and checking the implementation. The original 2026-11-27 reconstruction date is unchanged. | [Leader confirmation](#approvals) |
+| 2026-12-29 | UC-004/007/009/012/014, DB-03/05/06, NFR-03/06 | Verified positive price entry, visible conflicts, UTC and duration checks, roster and court responses, catalog inventory and API startup. TC-012-01 now verifies the returned roster as well as status codes. | [RUN-008](TEST_EXECUTION_LOG.md#run-008) |
 
 ## REV-003 review materials
 
-Prepared on 23 December 2026 (UTC+7) for the **22 December checkpoint**. Business review, technical review and the demo decision are **Pending**. No submitted reviewer approvals were found on PRs #35–#39.
+Historical checkpoint. The statuses below describe the evidence available on 23 December. [Original proposals and questions](https://github.com/akira-aswell/sports-booking-management-system/blob/9af14f8b62078c8398aad638cb8e3f457c59b4fa/docs/sdd/REVIEW_LOG.md#proposed-decisions-for-discussion).
 
-The [Brownfield SDD baseline](../../specs/README.md) was reconstructed on 27 November from an existing prototype. The [seven BRs](../../specs/business-requirements/README.md) and [17 use cases](../../specs/use-cases/README.md) remain drafts. The [test catalog](TEST_CASES.md) and [matrix](../../specs/TRACEABILITY_MATRIX.md) match all 76 AC/TC pairs. QA records PASS for each stated expectation in RUN-007. Sprint 3 accounts for 24 pairs across BR-006 (UC-012–015) and BR-007 (UC-017). The matrix combines pytest, browser, API and SQL evidence.
+Prepared on 23 December 2026 (UTC+7) for the **22 December checkpoint**. Business review, technical review and the demo decision were pending at that time. No submitted reviewer approvals were found on PRs #35–#39.
+
+The [Brownfield SDD baseline](../../specs/README.md) was reconstructed on 27 November from an existing prototype. The [seven BRs](../../specs/business-requirements/README.md) and [17 use cases](../../specs/use-cases/README.md) were drafts at that checkpoint. The [test catalog](TEST_CASES.md) and [matrix](../../specs/TRACEABILITY_MATRIX.md) match all 76 AC/TC pairs. QA records PASS for each stated expectation in RUN-007. Sprint 3 accounts for 24 pairs across BR-006 (UC-012–015) and BR-007 (UC-017). The matrix combines pytest, browser, API and SQL evidence.
 
 ### Verified against Git and GitHub
 
@@ -38,34 +66,3 @@ These are prior execution records. No application tests were rerun during this d
 | [RUN-007](TEST_EXECUTION_LOG.md#run-007), 22 Dec · `37b2bca` | **PASS within scope**. All 10 pytest tests and A11–A17 passed with supplemental API and SQL checks. PostgreSQL 16.16 reached `0002_complete` with `btree_gist` and `no_active_allocation_overlap`. TC-007-03 used court 10, booking 9. | Chromium used Uvicorn directly, bypassing the Compose gateway. The three earlier 404 failures did not recur. |
 
 Both TC-007-03 reports record one HTTP 201, 49 HTTP 409, one active allocation for the tested slot and zero active overlap pairs. The [Sprint 2 checklist](../DEMO_AND_QA.md) records rehearsal feedback and defers A11–A17. RUN-007 covers those seven scenarios separately. The formal Sprint 2 browser run (RUN-004) remains **NOT RUN**.
-
-### Proposed decisions for discussion
-
-All nine [open decisions](../../specs/OPEN_DECISIONS.md) remain **OPEN**. The proposals preserve the inspected ZIP B behavior for the local demo. The people listed are suggested contacts. Any policy change needs business and technical review under the [SDD workflow](WORKFLOW.md).
-
-| ID and contacts | Proposed behavior to retain | Question for the walkthrough |
-|---|---|---|
-| OD-01 · Vũ / Khoa | UC-007–009. `PENDING` holds the slot immediately without automatic expiry. Rejection or cancellation releases it. | Is manual handling of unattended requests acceptable for the demo? |
-| OD-02 · Vũ / Hùng | UC-009. The booking player or Admin can [reschedule](../../backend/app/api/bookings.py) a `PENDING` or `CONFIRMED` booking with `UNPAID` payment to a valid future slot. Only cancellation checks the original start. | Should an unpaid booking remain movable after its original start? TC-009-04 covers cancellation. TC-009-05 checks preservation on conflict. |
-| OD-03 · Hùng / Vũ | UC-005–007, UC-014. Availability and scheduling check playing time against hours and maintenance. Occupancy includes the buffer. Owner edits check existing buffered allocations. Fees exclude the buffer. | Can the buffer extend past closing or into maintenance? Compare creating a slot first with editing hours or maintenance first. |
-| OD-04 · Hùng / Vinh | UC-006/007/014. Availability steps by 30 minutes from opening. [Interval validation](../../backend/app/services/scheduling.py) checks the minimum duration and 30-minute multiples without requiring starts on the hour or half-hour. | Confirm how a 06:15 opening and an off-grid API start should appear in the UI. |
-| OD-05 · Tuấn | UC-014-AC-05 / TC-014-05. Reject overlapping playing times for the same team in `SCHEDULED` matches within one tournament, even across courts. Shared court occupancy applies across tournaments. | Is the same-tournament limit acceptable? Cross-tournament team conflicts and concurrent team scheduling need separate evidence. |
-| OD-06 · Khánh / Tuấn / Vinh | Keep the [Sprint 2 baseline](SPRINT_2_INTEGRATION.md) as history. [FastAPI](../../backend/app/main.py) exposes teams, tournaments and Admin under `/api`. [React](../../frontend/src/App.tsx) includes `/teams`, `/tournaments`, `/tournaments/:id`, `/organizer` and `/admin`. | Confirm seed data, role navigation and API permissions together on the demo build. |
-| OD-07 · Khoa / Vũ | UC-009/010. Keep booking and simulated payment states separate. Cancelling a submitted or paid booking marks `REFUND_REVIEW`. No auto-completion or real refund. | Confirm that manual review and the Admin simulated amount are labelled clearly in the demo. |
-| OD-08 · Khánh / Vũ | UC-003/006/007/016. Search filters inactive sports. Direct detail, availability and booking check court activity without a separate sport activity check. | Should existing links and bookings by court ID still work after disabling the sport? TC-003-04 covers search only. |
-| OD-09 · Khánh | Consider `7380a10` for rehearsal. Its application code matches `37b2bca`. Keep each run tied to its tested revision and environment. | Which SHA will be demonstrated? Confirm Compose startup, health, migration, routes and browser results on that build. |
-
-### Items for team review before the demo
-
-| Area | Evidence and requested decision | Suggested contacts |
-|---|---|---|
-| Team roster · UC-012-AC-01 / TC-012-01 | Team creation returned 201 and [POST /api/teams/{team_id}/members](../../backend/app/api/tournaments.py) returned 200 as specified. The response omitted the new member. GET and the [refreshed UI](../../frontend/src/pages/TeamsPage.tsx) showed it. Decide whether this blocks the demo and whether to request a separate API change and response assertion. | Tuấn, Vũ, Vinh, Khoa |
-| Database checks · ADR-001/004 | [DB_VERIFICATION.sql](DB_VERIFICATION.sql) filters by exact constraint names. QA found prefixed CHECK names through a separate catalog lookup. Confirm the inventory by table and type and review booking–match and match–match conflicts alongside TC-007-03. | Hùng, Tuấn |
-| Architecture and demo | All [seven ADRs](../adr/) remain proposed. Review PostgreSQL and allocation (001/004) against the [database rules](../../specs/DATABASE_RULES.md). Walk through A11–A17, booking, role checks and demo payments against the [business rules](../../specs/BUSINESS_RULES.md) on Compose (002/003/005/006/007). | Khánh, Khoa and feature owners |
-
-Record each confirmed outcome below with the actual date, scope, rationale, reviewer and evidence link. Keep unresolved items pending.
-
-## Change record
-| Date | UC / ADR / OD ID | Decision and rationale | Approver | Link |
-|---|---|---|---|---|
-| — | — | No decision recorded | — | — |

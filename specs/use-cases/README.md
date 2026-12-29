@@ -1,6 +1,6 @@
 # Use case catalog
 
-All specs are draft; see the individual acceptance criteria and QA plan.
+All 17 use cases and their 76 acceptance criteria were approved on 2026-12-29. [Review record](../../docs/sdd/REVIEW_LOG.md#approvals) · [Execution evidence](../TRACEABILITY_MATRIX.md)
 
 | UC | Name | BR | Sprint | Owner |
 |---|---|---|---|---|

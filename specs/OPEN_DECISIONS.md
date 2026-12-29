@@ -1,29 +1,15 @@
-# Open decisions and discrepancies
+# Decision register for the local demo
 
-All entries OPEN until agreed; no fake approvals. If actual behavior differs from desired requirements, record a change request, update UC/AC, then modify code/tests.
+The nine compatibility decisions below follow the proposals recorded at the [December checkpoint](https://github.com/akira-aswell/sports-booking-management-system/blob/9af14f8b62078c8398aad638cb8e3f457c59b4fa/docs/sdd/REVIEW_LOG.md#proposed-decisions-for-discussion). [Team approval](../docs/sdd/REVIEW_LOG.md#approvals) and verification were recorded on 2026-12-29. Future changes require a new review.
 
-For Sprint 3 planning, the recommendations below define proposed compatibility choices and review questions, not verified Sprint 3 behavior. Preserve existing booking semantics unless an explicit policy change is approved. See `DATABASE_RULES.md` for tournament allocation and verification targets.
-
-| ID | Observation / question | Recommended review | Owner |
+| ID | Status | Decision and boundary | Verification |
 |---|---|---|---|
-| OD-01 | PENDING holds a slot indefinitely in inspected code; no expiry endpoint | Proposed baseline: retain existing PENDING hold behavior for MVP; expiry remains a separate policy decision | Vũ / Khoa |
-| OD-02 | Reschedule validates new future start but not explicitly the original start | Proposed baseline: retain new-slot, status, payment and permission validation without introducing an original-start cutoff; decide separately whether to prohibit rescheduling after the original start | Vũ / Hùng |
-| OD-03 | Opening-hour and maintenance checks use business end, whereas allocations include buffer | Proposed baseline: validate business interval against opening hours/maintenance and buffered allocation against court occupancy for booking and match. Review consistency with availability and opening-hour/maintenance edits; decide separately whether buffer must also fit those limits | Hùng / Vũ |
-| OD-04 | Availability grid advances by 30 minutes; booking duration is validated but no explicit start-grid alignment in service | Proposed baseline: keep existing duration validation and availability grid; do not add an absolute 00/30-minute start restriction for booking or match without approval. Review grid alignment and opening-hour offsets | Hùng / Vinh |
-| OD-05 | Shared allocation is intended to prevent court overlaps; team conflict scope for Sprint 3 requires explicit review | Proposed target: reject overlapping match business intervals for the same team within one tournament, including across courts; confirm whether cross-tournament conflicts should also be blocked | Tuấn |
-| OD-06 | Fullstack main.py and App.tsx import Sprint 3 modules | Preserve an explicit Sprint 2 baseline; plan Sprint 3 router/page integration and verify actual branch, dependencies and runnability before review | Khánh / Tuấn / Vinh |
-| OD-07 | Booking status is independent of payment; no auto-completion or real refund | Proposed baseline: retain independent booking/payment lifecycle and demo payment scope; confirm no auto-completion or real refund requirements | Khoa / Vũ |
-| OD-08 | Current source checks active court on booking; search also filters active sport | Decide whether inactive sport should prevent direct detail/booking; test expected policy | Khánh / Vũ |
-| OD-09 | Team's real repo and runtime not available to this package author | Verify Sprint 3 imports, actual revision, route list, test and browser results after integration; record observed evidence only | Khánh |
-
-## Sprint 3 review priorities
-
-| ID | Review / acceptance target | Status |
-|---|---|---|
-| OD-02 | Confirm whether an original-start cutoff is required. Until approved, preserve the existing reschedule validation; verify failed rescheduling leaves booking/allocation unchanged. | OPEN |
-| OD-03 | Confirm business interval versus buffered allocation semantics; review booking, match, availability and owner edits for closing-time and maintenance boundary cases. Do not silently change policy to require buffer inside opening hours. | OPEN |
-| OD-04 | Distinguish duration validation from start-grid alignment; review off-grid starts, opening-hour offsets and consistent availability/API behavior. No new fixed start-grid requirement is assumed. | OPEN |
-| OD-05 | Verify court conflicts and same-team conflicts within a tournament separately; determine whether cross-tournament overlap needs a separate rule and concurrency strategy. | OPEN |
-| OD-06/09 | Verify integration branch, routes, migration and regression evidence after implementation. | OPEN |
-
-The compatibility choices above are recommendations for the Sprint 3 target, not approvals. If a different policy is approved, update affected rules, UC/AC, code and tests together. Record selected policy, rationale, date and actual approver in `docs/sdd/REVIEW_LOG.md` after discussion. Do not backdate.
+| OD-01 | CLOSED | A PENDING booking holds its slot immediately. There is no automatic expiry. Rejection and eligible cancellation release it. | TC-007-01/02, TC-008-03, TC-009-02 and the clock advance in the [booking regression](../backend/tests/test_acceptance.py). |
+| OD-02 | CLOSED | The booking player or Admin may move an unpaid PENDING or CONFIRMED booking after its original start. Validate the new future slot and return it to PENDING. Only cancellation has an original-start cutoff. | TC-009-01–05. After advancing time, cancellation returned 409 and a valid move succeeded. A conflicting move preserved the original allocation. |
+| OD-03 | CLOSED | Booking, match and availability compare playing time to hours and maintenance. The buffer can extend beyond closing or into existing maintenance. Occupancy includes it and fees exclude it. Later owner edits must preserve existing buffered allocations. | TC-005-04/05, TC-006-03, TC-007-06 and TC-014-03. Closing-time, maintenance, adjacency and buffer-only conflict tests in [test_acceptance.py](../backend/tests/test_acceptance.py). |
+| OD-04 | CLOSED | Offer slots every 30 minutes from opening. API starts may fall between suggestions. Require an exact multiple of 30 minutes within court minimum and four-hour maximum. | TC-006-04 and TC-007-04/06. A 06:15 opening yielded 06:15 and 06:45. An 08:17 start worked for 90 minutes. One extra second returned 422. |
+| OD-05 | CLOSED | For a given tournament, the tournament row lock serializes scheduling and overlapping SCHEDULED playing times for a shared team are refused even on different courts. Different tournaments may share a team at the same time. Court exclusion always applies. | TC-014-03/05, [scheduling regression](../backend/tests/test_acceptance.py) and the PostgreSQL checks in RUN-008. Two concurrent requests for a shared team on courts 1 and 5 produced one 200 and one 409. |
+| OD-06 | CLOSED | Preserve [Sprint 2 history](../docs/sdd/SPRINT_2_INTEGRATION.md). The integrated release includes teams, tournament management and Admin. | [FastAPI](../backend/app/main.py), [React](../frontend/src/App.tsx), seed inventory, role denials and A11–A17. |
+| OD-07 | CLOSED | Payment remains a separate demo marker. Cancellation after submission or confirmation marks REFUND_REVIEW. No automatic completion, transfers or refunds. Admin amounts are simulated. | TC-009-02/03, TC-010-01–04, A05–A08 and the [Admin page](../frontend/src/pages/AdminPage.tsx). |
+| OD-08 | CLOSED | An inactive sport disappears from public discovery. Existing active courts stay accessible by ID for detail, availability and booking. New courts require an active sport. | TC-003-04, TC-004-04 and TC-016-03. The API regression checked discovery and direct access on the same hidden sport. |
+| OD-09 | CLOSED | Use the verified integrated build for the local demonstration. Keep runtime evidence tied to the revisions actually exercised. | [RUN-008](../docs/sdd/TEST_EXECUTION_LOG.md#run-008) covers clean Compose startup, routes, database, regression and Chrome via Nginx. The [release record](../docs/sdd/REVIEW_LOG.md#acceptance) tracks integration. |

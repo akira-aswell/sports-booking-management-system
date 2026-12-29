@@ -1,5 +1,7 @@
 # Acceptance test catalog
 
+**Approved on 2026-12-29** for all 76 scenarios and expected outcomes, including the updated roster in TC-012-01. See [team approval](REVIEW_LOG.md#approvals).
+
 Look up coverage gaps and results by test ID in the [traceability matrix](../../specs/TRACEABILITY_MATRIX.md). Record each run and its evidence in the [execution log](TEST_EXECUTION_LOG.md).
 
 Execution protocol: use an isolated demo DB, create known fixtures, capture actual HTTP status and JSON/DB evidence, restore or remove disposable test data. Never record PASS before execution. The source test suite uses SQLite fixtures; PostgreSQL-specific checks require PostgreSQL.

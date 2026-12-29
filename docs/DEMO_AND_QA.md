@@ -1,5 +1,7 @@
 # Demonstration and Acceptance Testing
 
+**Integrated demo, 29 December 2026.** [RUN-008](sdd/TEST_EXECUTION_LOG.md#run-008) exercised A01–A18 through Compose and Nginx. The Sprint 2 results and deferrals below describe the earlier rehearsal. Use the [decision register](../specs/OPEN_DECISIONS.md) for current policy.
+
 > **Sprint 2 scope — 01 December 2026**
 >
 > This document describes the demonstration and acceptance-testing procedure for the DatSân Sprint 2 candidate.

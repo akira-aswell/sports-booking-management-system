@@ -1,6 +1,24 @@
-# Sprint 3 regression results
+# Integrated demo regression
 
-On 22 December 2026, all 10 backend regression tests and the seven browser scenarios A11–A17 passed on [main at 37b2bca](https://github.com/akira-aswell/sports-booking-management-system/commit/37b2bcaf5dfbcd31c4242b44f010f715a66f57a6). The three 404 failures recorded in RUN-006 no longer reproduce after [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36). One response inconsistency remains in the team API. Release approval is pending.
+On 29 December 2026, [RUN-008](sdd/TEST_EXECUTION_LOG.md#run-008) passed the integrated demo checks after corrections. The [matrix](../specs/TRACEABILITY_MATRIX.md) records 76 expectations across 15 pytest functions, browser scenarios A01–A18, additional API requests and PostgreSQL queries. See the [review record](sdd/REVIEW_LOG.md#acceptance) for the release decision.
+
+## Known issues
+
+| Finding | Status on 2026-12-29 | Fix and verification |
+|---|---|---|
+| UC-012 member POST returned a stale roster | CLOSED | Append through the ORM relationship. TC-012-01 and A11 compared the member ID and roster with GET. Duplicate, unauthorized and capacity checks passed. |
+| DB-03/05/06 inventory missed prefixed and truncated CHECK names | CLOSED | Select by relation and type. PostgreSQL returned four validated CHECKs and the exclusion. All six exception queries were empty. |
+| UC-007 duration validation truncated seconds | CLOSED | Validate the exact interval. TC-007-04 rejected an extra second and TC-007-06 kept off-grid 90-minute play valid. |
+| UC-014 timezone loss in SQLite and missing court name in schedule response | CLOSED | Normalize tournament dates to UTC before storage and assign the court relationship. Tests verified first assignment, moves, conflicts and agreement with persisted state. |
+| UC-004 price input blocked ordinary VND amounts | CLOSED | Match the positive two-decimal API input. Chrome accepted 150000 and 200000 and A09 created a court. |
+| NFR-03 transient 502 on fresh startup | CLOSED | Nginx waits for API health. A clean Compose startup returned ok through the gateway. |
+| NFR-06 second player received a silent 409 | CLOSED | A04 showed an alert, cleared the selection and disabled the newly occupied slot in the second browser session. |
+
+The Starlette TestClient deprecation warning remains informational. The [demo limitations](LIMITATIONS_AND_DEPLOY.md) describe exclusions from project scope.
+
+## Historical results from 22 December 2026
+
+On 22 December 2026, all 10 backend regression tests and the seven browser scenarios A11–A17 passed on [main at 37b2bca](https://github.com/akira-aswell/sports-booking-management-system/commit/37b2bcaf5dfbcd31c4242b44f010f715a66f57a6). The three 404 failures recorded in RUN-006 no longer reproduce after [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36). The team API response and release approval were outstanding at that checkpoint.
 
 ## Verification on the integrated application
 
@@ -17,13 +35,13 @@ On 22 December 2026, all 10 backend regression tests and the seven browser scena
 
 The player now receives 403 on `GET /api/admin/overview`. The admin receives 200. Creating round-robin and knockout tournaments now returns 201. The four-team round robin produced six matches. The two semifinal winners advanced to a final, and recording the final score closed the knockout tournament.
 
-### Team roster response needs review
+### Original team roster finding
 
-Create an empty team, then add one member via `POST /api/teams/{id}/members`. The request returned 200 with zero members in the response. The next GET returned one member, and the captain saw that member after the UI refreshed its data. A11 passed for the visible roster. A client that relies on the POST response alone can still display stale data. Tuấn should review the response and add an assertion for its member list.
+Create an empty team, then add one member via `POST /api/teams/{id}/members`. The request returned 200 with zero members in the response. The next GET returned one member, and the captain saw that member after the UI refreshed its data. A11 passed for the visible roster. A client that relies on the POST response alone can still display stale data. RUN-008 adds that assertion.
 
 ### Database verification query
 
-The check-constraint lookup in `docs/sdd/DB_VERIFICATION.sql` returned only the exclusion constraint by name. A separate catalog lookup found the booking and allocation checks under prefixed names such as `ck_court_allocations_ck_allocation_single_source`. All six data-integrity queries returned zero exception rows. Hùng should review the name filter before relying on it to inventory constraints.
+The check-constraint lookup in `docs/sdd/DB_VERIFICATION.sql` returned only the exclusion constraint by name. A separate catalog lookup found the booking and allocation checks under prefixed names such as `ck_court_allocations_ck_allocation_single_source`. All six data-integrity queries returned zero exception rows. RUN-008 verifies the corrected inventory.
 
 ## Reproducing the checks
 

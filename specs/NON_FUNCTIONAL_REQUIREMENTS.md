@@ -1,8 +1,8 @@
 # Quality attributes and nonfunctional requirements
 
-Draft targets; distinguish existing mechanisms from verified results.
+The [execution log](../docs/sdd/TEST_EXECUTION_LOG.md#run-008) records measured results and limits for the local demo.
 
-| ID | Attribute | Proposed measurable criterion | Verification |
+| ID | Attribute | Measurable criterion | Verification |
 |---|---|---|---|
 | NFR-01 | Integrity | One successful creation from 50 valid simultaneous requests for one previously free slot; no overlapping active allocation | PostgreSQL script and SQL checks |
 | NFR-02 | Authorization | Unauthenticated protected requests denied; wrong-role and wrong-owner mutation denied; notifications private | Negative API tests |
@@ -13,4 +13,4 @@ Draft targets; distinguish existing mechanisms from verified results.
 | NFR-07 | Reliability | Failure to allocate a conflicting slot leaves existing records unchanged | Transaction failure tests |
 | NFR-08 | Performance | Record latency and error distribution for 50-request experiment; no fixed latency SLA until measured and agreed | Test log; team-approved target later |
 
-Out of scope: production SLA, payment compliance, multi-tenant hosting, external notification delivery. All verification is pending in this documentation package.
+Out of scope: production SLA, payment compliance, multi-tenant hosting, external notification delivery.

@@ -1,6 +1,8 @@
 # ADR-005 — Docker Compose local development
 
-Status: Proposed for ratification (existing design reconstructed, not a historical approval). Date recorded: 2026-11-27. Suggested owner: Tuấn.
+Status: Accepted
+
+Reconstructed on 2026-11-27. Accepted on 2026-12-29. Owner: Tuấn.
 
 ## Context
 Members need repeatable environment without configuring each dependency manually.
@@ -8,14 +10,14 @@ Members need repeatable environment without configuring each dependency manually
 ## Decision
 Keep database/backend/frontend in one local Compose stack; local volumes independent by default.
 
-## Alternatives considered (proposed review)
+## Alternatives considered
 Native install of Python, Node and PostgreSQL; hosted shared stack.
 
 ## Consequences / trade-offs
 Docker Desktop/Engine required; local DB is not shared; clean clone must be checked.
 
 ## Validation
-Review with business/technical representatives. Link relevant UC/AC and test evidence before acceptance.
+The [Compose stack](../../compose.yaml) starts PostgreSQL, then the backend with migrations and seed, then Nginx after API readiness. The clean local run exercised UC-003/004/007 and the tournament routes. See [RUN-008](../sdd/TEST_EXECUTION_LOG.md#run-008).
 
 ## Approval
-Pending — add real reviewer, date and review reference in ../sdd/REVIEW_LOG.md.
+Team consensus recorded by Khánh on 2026-12-29. [Approval source and scope](../sdd/REVIEW_LOG.md#approvals).

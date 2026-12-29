@@ -15,8 +15,8 @@ DatSan is an educational sports-facility discovery, reservation and amateur tour
 - Sprint 2: reservations, shared allocation, manual payment markers and in-app notifications; availability also uses allocations. Migration 0002 introduces tables for both Sprint 2 and 3; the presence of tournament tables is not tournament acceptance.
 - Sprint 3: teams, registration, round-robin/knockout fixtures, court assignment, scores, standings, admin overview and user controls.
 
-## Success criteria (proposed, not measured)
+## Success criteria for the local demo
 All in-scope ACs reviewed, each linked to a test case, critical API and browser flows passing on a clean local stack, PostgreSQL concurrent collision protection demonstrated, known gaps recorded. No real payment processing or unsupported tournament formats.
 
 ## Status model
-Source-inspected = behavior was read in the personal prototype. Reported imported = team reports the file was pushed. Integrated = verified in the team repository, not inferred from file presence. Accepted = reviewed spec and executed passing evidence. These are different states.
+Source-inspected = behavior was read in the personal prototype. Reported imported = team reports the file was pushed. Integrated = verified in the team repository, not inferred from file presence. Accepted = reviewed spec, passing execution evidence and an explicit [release decision](../docs/sdd/REVIEW_LOG.md#acceptance). These are different states.

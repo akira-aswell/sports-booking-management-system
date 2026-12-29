@@ -1,6 +1,6 @@
 # API contract index
 
-Base `/api`; JSON; protected calls use bearer JWT. Running OpenAPI `/docs` and schemas.py are the detailed payload reference. This index is reconstructed from the prototype; verify against the team's deployed version. Error contract: 401 unauthenticated/invalid login, 403 wrong authorization, 404 missing or hidden resource, 422 invalid input, 409 business/occupancy conflict. Status depends on the individual endpoint.
+Base `/api`; JSON; protected calls use bearer JWT. Running OpenAPI `/docs` and schemas.py are the detailed payload reference. The integrated app exposes 48 operations on 42 paths including the public GET /health. Error contract: 401 unauthenticated/invalid login, 403 wrong authorization, 404 missing or hidden resource, 422 invalid input, 409 business/occupancy conflict. Status depends on the individual endpoint.
 
 | Method / route (relative to /api) | Access | Outcome / UC |
 |---|---|---|
