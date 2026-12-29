@@ -299,3 +299,16 @@ Exit 0. For 18:00–19:00 UTC+07 on 20 Jan 2027, SQL found exactly one active al
 For tournament 6, two simultaneous same-team scheduling requests on courts 1 and 5 returned 409 and 200. Match 18 moved from court 5 to 1. POST and GET agreed on its new court. A booking on court 5 then blocked a move back with 409 and preserved the match. Cancelling tournaments 3 and 6 left zero active match allocations out of three and one respectively. The SQLite suite also checked that different tournaments can use the same team simultaneously on distinct courts.
 
 The [matrix](../../specs/TRACEABILITY_MATRIX.md) records the individual assertions, including TC-009-04 with a simulated clock. An automated consistency check matched seven BRs, 17 UC links, 76 distinct AC and TC IDs, all Given/When/Then fields against test setup/action/expected, code paths and the Markdown/CSV rows. The 76 catalog cases combine evidence across methods. They are separate from the count of pytest functions.
+
+### Post-merge verification
+
+29 December 2026, UTC+07. [PR #41](https://github.com/akira-aswell/sports-booking-management-system/pull/41) merged `79a9f2414b510844e18518579180ad8804d43a96` into [main at f0d9976](https://github.com/akira-aswell/sports-booking-management-system/commit/f0d997643fe6c6866eb45ff13f26caca92bc994d). The PR and merged trees were identical. A separate comparison with `c1fc9ec` showed no changes to backend, frontend or compose.yaml.
+
+| Environment | Result | Evidence |
+|---|---|---|
+| [PR CI #13](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52450460651) | PASS | Backend pytest and SQLite Alembic upgrade succeeded. Frontend TypeScript and Vite build succeeded. |
+| [Main CI #14](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52450578301) | PASS | Both jobs repeated successfully on `f0d997643fe6c6866eb45ff13f26caca92bc994d`. |
+| Local checkout of the merged revision | PASS | `python -m pytest -p no:cacheprovider -q --tb=short` returned 15 passed in 20.09 s with one Starlette warning. The 76 mappings, test expectations, code paths and CSV agreed. |
+| Running QA stack with identical application files | PASS | The Nginx health request returned ok. Alembic reported `0002_complete` at head. SQL found zero overlapping active allocations. |
+
+The earlier A01–A18 and 50-worker results above remain tied to their tested revisions. The post-merge check reused the running QA stack. See the [Final Acceptance decision](REVIEW_LOG.md#acceptance).

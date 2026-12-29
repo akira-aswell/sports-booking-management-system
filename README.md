@@ -4,7 +4,7 @@
 
 The repository contains the React user interface, FastAPI REST backend, PostgreSQL database schema, database migrations, automated tests, Docker configuration, and sample data for demonstration.
 
-> **Sprint 3 is integrated. Team approval was recorded on 29 December 2026.** [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36) restored FastAPI router registration, React routes and navigation, and the demo seed from ZIP B. The application now includes teams, tournament registration, fixtures, scheduling, results and standings (UC-012–015), plus the Admin dashboard and account controls (UC-017). See the [verification summary](#11-limitations-and-project-status) and [review log](docs/sdd/REVIEW_LOG.md).
+> **The team accepted the integrated local demo on 29 December 2026.** [PR #36](https://github.com/akira-aswell/sports-booking-management-system/pull/36) restored FastAPI router registration, React routes and navigation, and the demo seed from ZIP B. The application now includes teams, tournament registration, fixtures, scheduling, results and standings (UC-012–015), plus the Admin dashboard and account controls (UC-017). See the [verification summary](#11-limitations-and-project-status) and [review log](docs/sdd/REVIEW_LOG.md).
 
 > **Project scope:** An educational, locally deployable demonstration. Payments are simulated and do **not** transfer real money. The included venues, users, and bookings are fictional sample data. This version is not production-ready.
 
@@ -261,7 +261,7 @@ This repository is intended for academic demonstration and local testing. It doe
 
 **Verification on 29 December 2026**
 
-[RUN-008](docs/sdd/TEST_EXECUTION_LOG.md#run-008) recorded 15 passing backend tests, Chrome scenarios A01–A18 through Nginx, and one successful reservation from 50 simultaneous requests on PostgreSQL 16.16. The [issue register](docs/TEST_RESULTS.md#known-issues) documents corrections and retests. See the [team approvals and acceptance decision](docs/sdd/REVIEW_LOG.md#acceptance).
+[RUN-008](docs/sdd/TEST_EXECUTION_LOG.md#run-008) recorded 15 passing backend tests, Chrome scenarios A01–A18 through Nginx, and one successful reservation from 50 simultaneous requests on PostgreSQL 16.16. The [issue register](docs/TEST_RESULTS.md#known-issues) documents corrections and retests. The [team acceptance record](docs/sdd/REVIEW_LOG.md#acceptance) links the merged revision and [post-merge checks](docs/sdd/TEST_EXECUTION_LOG.md#post-merge-verification).
 
 ---
 

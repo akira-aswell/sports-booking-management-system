@@ -23,7 +23,9 @@ Khánh confirmed the agreement of all six team members for the local course demo
 |---|---|---|
 | Development | Approved for integration | [Implementation and fixes](../TEST_RESULTS.md#known-issues), verified API/UI contracts, 15 passing pytest functions, unchanged migration history and no outstanding critical defect in scope. |
 | QA Gate | PASS for the local demo | [RUN-008](TEST_EXECUTION_LOG.md#run-008), [76 mapped expectations](../../specs/TRACEABILITY_MATRIX.md), A01–A18, fresh Compose, PostgreSQL checks and resolved findings. |
-| Final Acceptance | Awaiting integration verification | Verify PR checks, required GitHub reviews, the merge and CI on main before recording the final decision. |
+| Final Acceptance | **Accepted for the local demo on 2026-12-29** | The [Leader-confirmed decision](#approvals) applies to [main at f0d9976](https://github.com/akira-aswell/sports-booking-management-system/commit/f0d997643fe6c6866eb45ff13f26caca92bc994d) after [PR #41](https://github.com/akira-aswell/sports-booking-management-system/pull/41), successful [PR CI](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52450460651), successful [main CI](https://github.com/akira-aswell/sports-booking-management-system/actions/runs/52450578301) and [post-merge verification](TEST_EXECUTION_LOG.md#post-merge-verification). |
+
+GitHub reported no required reviews for main, no pending reviewer requests and no review submissions on PR #41. The team decision is recorded here separately. No review was bypassed.
 
 The review covers the educational demo with fictional fixtures, manual handling of pending bookings and simulated payments. [Deployment limitations](../LIMITATIONS_AND_DEPLOY.md) remain in force. GitHub rules apply independently of team approval.
 
@@ -33,6 +35,7 @@ The review covers the educational demo with fictional fixtures, manual handling 
 |---|---|---|---|
 | 2026-12-29 | REV-001–003, OD-01–09, ADR-001–007 | Ratified the reconstructed baseline and compatibility decisions after tracing requirements through tests and checking the implementation. The original 2026-11-27 reconstruction date is unchanged. | [Leader confirmation](#approvals) |
 | 2026-12-29 | UC-004/007/009/012/014, DB-03/05/06, NFR-03/06 | Verified positive price entry, visible conflicts, UTC and duration checks, roster and court responses, catalog inventory and API startup. TC-012-01 now verifies the returned roster as well as status codes. | [RUN-008](TEST_EXECUTION_LOG.md#run-008) |
+| 2026-12-29 | Final Acceptance | Verified the merged tree, backend and frontend CI, local regression, PostgreSQL integrity and proxied API health. The accepted application is the one delivered by PR #41. | [Integration evidence](TEST_EXECUTION_LOG.md#post-merge-verification) |
 
 ## REV-003 review materials
 
