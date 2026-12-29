@@ -6,7 +6,7 @@ Owner: Khoa, with feature owners. The [test catalog](TEST_CASES.md) defines scen
 - Unit/API behavior: pytest with existing SQLite fixtures from backend/tests/conftest.py. Verify exact test file exists and app imports before running.
 - Integration: real PostgreSQL + backend + frontend; test migrations, data seed, API, UI and authorization.
 - Concurrency: 50 concurrent identical valid booking requests on a previously free slot. PostgreSQL only; see POSTGRES_VERIFICATION.md. Expected one 201, 49 409; any other distribution requires investigation, not a pass.
-- Browser: public search, owner update, player booking, owner approval, payment simulation, notifications, cancellation and conflicting request. Sprint 3 tests only after corresponding modules integrated.
+- Browser: public search, owner update, player booking, owner approval, payment simulation, notifications, cancellation and conflicting request. Run integrated A01–A18 and the refinement checks in DEMO_AND_QA.md. Include direct lock bypass, stale checkout, both clipboard actions, status separation, six owner tabs, all four sorts, private badges, catalog deletion, inline creation and five viewports.
 
 ## Commands (PowerShell, project root)
 ```powershell
@@ -24,7 +24,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q tests/test_sprint1.py
 ```
-After importing the full suite and its dependencies, run `python -m pytest -q` with the same environment. Existing test_fullstack.py contains both Sprint 2 and Sprint 3 tests, so select relevant nodes for a Sprint 2-only app. `test_permissions_admin_and_maintenance` also imports/uses admin/team functionality; split or select after review. Do not treat suite failures due to missing routes as accepted.
+For all integrated modules run `python -m pytest -q` with the same environment. Existing test_fullstack.py contains both Sprint 2 and Sprint 3 tests, so select relevant nodes for a Sprint 2-only app. `test_permissions_admin_and_maintenance` also imports/uses admin/team functionality; split or select after review. Do not treat suite failures due to missing routes as accepted.
 
 ## Quality gates
 Development: reviewed spec, completed plan, code review, unit test evidence, no critical unresolved defects. QA: mapped ACs, actual pass/fail, defect triage, regression and explicit release decision. Record evidence in TEST_EXECUTION_LOG.md and issues. No fabricated pass counts or coverage.

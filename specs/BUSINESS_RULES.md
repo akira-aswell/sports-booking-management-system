@@ -4,7 +4,7 @@
 |---|---|---|
 | RULE-001 | Public registration permits PLAYER and OWNER only; privileged accounts require controlled provisioning. Normalize email; prevent duplicates. | UC-001, UC-002 |
 | RULE-002 | Backend validates JWT, active account and role; court and booking ownership are checked independently of UI guards. | UC-002, UC-004, UC-008, UC-009, UC-010 |
-| RULE-003 | Discovery lists active courts associated with active sports. A locked sport permits informational detail only, offers no slots and blocks new reservations even by ID until unlocked (revised OD-08). Existing bookings and tournaments retain their policies. Only the owning owner or Admin may edit a court. | UC-003, UC-004 |
+| RULE-003 | Discovery lists active courts associated with active sports. A locked sport permits informational detail only, offers no slots and blocks new reservations even by ID until unlocked (revised OD-08). Existing bookings and tournaments retain their policies. Only the owning owner or Admin may edit a court. | UC-003, UC-004, UC-006, UC-007 |
 | RULE-004 | Weekly hours have one interval per weekday; start precedes end. Maintenance temporarily blocks slots. | UC-005, UC-006 |
 | RULE-005 | Start/end must include timezone and fall on the same Vietnam-local day in the future. Duration must be positive, meet the court minimum, be an exact multiple of 30 minutes and never exceed 4 hours. API starts may be off-grid (OD-04). | UC-007, UC-009, UC-014 |
 | RULE-006 | Active court, opening hours, maintenance and active allocations must be checked before allocation. Hours and maintenance apply to playing time. Occupancy and owner edits protect buffered allocations. Adjacent half-open intervals may touch (OD-03). | UC-006, UC-007, UC-009, UC-014 |

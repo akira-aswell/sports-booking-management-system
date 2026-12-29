@@ -42,7 +42,7 @@ Choose a future free slot in Vietnam local time; replace the IDs and dates with 
 ```json
 {"court_id": 1, "start_at": "2026-12-03T18:00:00+07:00", "end_at": "2026-12-03T19:00:00+07:00", "note": "Demo request"}
 ```
-Reschedule body contains start_at/end_at. Payment-submit accepts no body or `{}`. Legacy reference input is ignored. Approve, reject, cancel, payment-confirm and mark-read require no business payload. Return booking includes status, total_amount, payment_reference and payment_status. do not infer payment state from booking status.
+Reschedule body contains start_at/end_at. Payment-submit accepts no body or `{}`. Legacy reference input is ignored. Approve, reject, cancel, payment-confirm and mark-read require no business payload. Return booking includes status, total_amount, payment_reference and payment_status. Do not infer payment state from booking status.
 
 Owner UI requests scope=owner, tab=PENDING and sort=start_asc, 20 per page. Tabs are PENDING, CONFIRMED, SUBMITTED (confirmed only), CANCELLED, REJECTED and ALL. Sort by start_asc, start_desc, created_asc or created_desc, then ID in the same direction. Unfiltered list defaults remain ALL, start_desc, 200 and offset 0.
 

@@ -9,7 +9,6 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 - Stack cố định: React 18 + TypeScript + Vite; Python + FastAPI + Pydantic; SQLAlchemy + Alembic; PostgreSQL 16; JWT + RBAC; Docker Compose + Nginx; pytest.
 - Phương pháp: **Brownfield Spec-Driven Development (SDD)**. Prototype đã có trước baseline đặc tả ngày 27/11/2026. Không viết lại hệ thống từ đầu hoặc mô tả sai lịch sử phát triển.
 - Repo chính thức: `https://github.com/akira-aswell/sports-booking-management-system`.
-- Prototype tham khảo: `https://github.com/lehung20306/sports-booking-management-system`. Chỉ import code từ nguồn này khi có phạm vi, dependency và sự chấp thuận rõ ràng; không coi prototype là trạng thái hiện tại của repo chính thức.
 
 ### Sprint boundaries
 
@@ -19,7 +18,7 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 | 2 | Booking, duyệt/từ chối, hủy/đổi lịch, thanh toán demo, thông báo | UC-007–011; mở rộng UC-005/006 |
 | 3 | Đội, đăng ký giải, round robin/knockout, xếp lịch, điểm/BXH, Admin dashboard, CI/regression | UC-012–015, UC-017 |
 
-**Luôn xác minh branch, commit, router, page, migration và test hiện tại.** Snapshot dùng để soạn hướng dẫn này là bản tích hợp Sprint 2: `backend/app/main.py` mount auth/sports/courts/bookings/notifications; `frontend/src/App.tsx` có organizer placeholder và admin catalog cơ bản. Sprint 3 có thể đã tiến triển sau snapshot; không tự giả định hoàn thành hay còn thiếu. Có bảng hoặc model không đồng nghĩa chức năng đã tích hợp/nghiệm thu.
+**Trạng thái tích hợp.** Sprint 1–3 đã được tích hợp. PR #41 và #42 là mốc nghiệm thu trước refinement. Luôn xác minh branch, HEAD, router, route, migration, test và kết quả CI của revision đang làm. Xem RUN-009 cho các thay đổi sau mốc này.
 
 ## 2. Source of truth — đọc trước khi làm
 
@@ -43,7 +42,7 @@ Hướng dẫn dành cho AI coding agents và thành viên phát triển **DatS�
 | `docs/sdd/SOURCE_REFERENCES.md`, `docs/sdd/SPRINT_2_INTEGRATION.md` | Nguồn prototype, dependency và kế hoạch tích hợp |
 | `docs/DEMO_AND_QA.md`, `docs/sdd/POSTGRES_VERIFICATION.md` | Runbook demo và kiểm chứng PostgreSQL |
 
-Baseline có 7 BR, 17 UC, 76 AC/TC và 7 ADR. Đây là số liệu từ snapshot, không phải số liệu cố định hay chứng nhận nghiệm thu. Đặc tả tái dựng và ADR đề xuất phải được review; hành vi đã tồn tại trong code không mặc nhiên là yêu cầu đúng.
+Baseline có 7 BR, 17 UC và 76 AC/TC. Refinement thêm 14 cặp thành 90. Cả 7 ADR đã Accepted. Xem quyết định của nhóm trong REVIEW_LOG.md và bằng chứng theo revision trong TEST_EXECUTION_LOG.md. Mỗi thay đổi mới cần review theo phạm vi thực tế.
 
 **Khi mâu thuẫn:** nêu file/ID và hành vi khác nhau, kiểm tra `OPEN_DECISIONS.md` và review log. Ưu tiên đặc tả/quyết định đã được thống nhất. Nếu policy chưa rõ hoặc thay đổi hành vi, hỏi người phụ trách trước khi implement; không tự phê duyệt hoặc hạ kỳ vọng cho khớp code. Cập nhật spec/AC và decision sau khi thống nhất.
 
@@ -76,6 +75,14 @@ Baseline có 7 BR, 17 UC, 76 AC/TC và 7 ADR. Đây là số liệu từ snapsho
 - DB: `backend/alembic/versions/0001_initial.py`, `0002_complete.py` và migration mới nếu cần.
 - QA/ops: `backend/tests/`, `scripts/`, `postman/`, `compose.yaml`, Dockerfiles, `backend/entrypoint.sh`, `frontend/nginx.conf`.
 
+### Modules và quyền truy cập
+
+- FastAPI mount 7 router dưới `/api` gồm `auth`, `sports`, `courts`, `bookings`, `notifications`, `tournaments` (bao gồm `/teams`) và `admin`. `/api/health` ở `main.py`.
+- React public gồm `/`, `/courts/:id`, `/login`, `/register`, `/tournaments`, `/tournaments/:id`. Cả bốn vai trò dùng `/teams` và `/notifications`. PLAYER/ADMIN dùng `/bookings`, OWNER/ADMIN dùng `/owner` và `/owner/bookings`, ORGANIZER/ADMIN dùng `/organizer`. Chỉ ADMIN vào `/admin`.
+- Chủ đội hoặc Admin quản lý thành viên và đăng ký. BTC của giải hoặc Admin duyệt đăng ký, tạo cặp round robin/knockout, xếp sân, ghi tỷ số và theo dõi BXH. Kiểm tra trạng thái, giới hạn đội, khóa giải và tài nguyên sân theo UC-012–015.
+- Chỉ Admin được tạo, sửa, khóa hoặc xóa môn, kể cả khi thêm sân. Từ chối xóa nếu có tham chiếu từ sân hoặc giải. Admin không tự khóa tài khoản hiện tại. Kiểm tra quyền tại API độc lập với menu.
+- Danh sách Owner lọc và sắp xếp trước phân trang. Badge lấy tổng từ `/notifications/unread-count`, cách ly theo phiên và dọn interval khi rời phiên.
+
 ### Frontend and API
 
 - Giữ React/TypeScript và component dùng chung; dùng `api.ts` gửi request qua `/api`, bearer token khi cần, xử lý loading/empty/error và HTTP status; đồng bộ type với response schema.
@@ -87,7 +94,7 @@ Baseline có 7 BR, 17 UC, 76 AC/TC và 7 ADR. Đây là số liệu từ snapsho
 
 ### Booking, scheduling and database invariants
 
-Tham chiếu RULE-005–013, DB-05–09, UC-006–011, ADR-004 và `backend/app/services/scheduling.py`. Không phá các đặc tính này khi mở rộng Sprint 3:
+Tham chiếu RULE-005–013, DB-05–09, UC-006–011, ADR-004 và `backend/app/services/scheduling.py`. Giữ các đặc tính sau khi sửa bất kỳ module nào liên quan.
 
 - Thời gian request có timezone; UTC để lưu/so sánh, `Asia/Ho_Chi_Minh` cho lịch địa phương. Kiểm future slot, duration dương, tối đa 4 giờ, minimum theo sân, bội số 30 phút, cùng ngày Việt Nam, giờ mở cửa và maintenance theo rule.
 - Dùng **`court_allocations`** chung cho booking và match; đúng một `booking_id` hoặc `match_id`; start < end; `active` quyết định chiếm dụng. Không tạo lịch song song bỏ qua shared allocation.
@@ -95,8 +102,10 @@ Tham chiếu RULE-005–013, DB-05–09, UC-006–011, ADR-004 và `backend/app/
 - Giữ buffer trong allocation; fee tính theo thời lượng đặt thực tế bằng Decimal, không tính phí buffer. Khoảng nửa mở `[start,end)` cho phép kề nhau khi buffer = 0.
 - Tạo booking PENDING giữ slot ngay, payment UNPAID và notification owner cùng transaction. Conflict phải rollback và trả 409; không để dữ liệu ghi dở. Reject/cancel hợp lệ giải phóng allocation; reschedule xác thực slot mới, quyền, trạng thái/payment và tính lại phí theo spec.
 - Booking và payment là trạng thái độc lập. Demo payment chỉ lưu reference/marker; không tự chuyển tiền, hoàn tiền, auto-complete hoặc thêm trạng thái khác.
-- Khi triển khai match scheduling, kiểm tra quyền, môn, ngày giải, đội và occupancy theo UC-014/RULE-017. Test booking–match, match–match và booking–booking; không coi test booking đã đủ chứng minh giải đấu.
-- Không tự giải quyết OD-01 (expiry PENDING), OD-02 (reschedule sau start), OD-03 (buffer ngoài giờ/bảo trì), OD-04 (start off-grid), OD-05 (team conflict khác giải), OD-07 (payment policy), OD-08 (inactive sport) nếu policy chưa được chốt. Kiểm OD-06/09 theo repo thực tế.
+- Khi sửa match scheduling, kiểm tra quyền, môn, ngày giải, đội và occupancy theo UC-014/RULE-017. Test booking–match, match–match và booking–booking; không coi test booking đã đủ chứng minh giải đấu.
+- Quyết định demo OD-01–09 đã CLOSED. OD-01 giữ PENDING không hết hạn tự động. OD-02 cho phép đổi lịch UNPAID sau giờ bắt đầu cũ. OD-03 cho phép buffer vượt giờ đóng cửa hoặc lấn vào bảo trì đã có. OD-04 cho phép API đặt lệch lưới giờ gợi ý. OD-05 kiểm tra trùng đội trong cùng giải. OD-06 và OD-09 xác nhận phạm vi tích hợp và evidence theo revision.
+- OD-07 giữ thanh toán mô phỏng. `services/payments.py` tạo mã tối đa 100 ký tự khi tạo đơn. Player và Owner dùng chung mã, không cho client ghi đè, không sửa mã lịch sử. Hủy sau SUBMITTED hoặc PAID chuyển REFUND_REVIEW.
+- OD-08 revised 29/12/2026 ẩn môn khóa khỏi tìm kiếm, chỉ cho xem thông tin sân, không trả slot. Khi tạo mới, khóa sân rồi đọc môn với FOR SHARE và trả 409 nếu đã khóa. Không áp dụng thêm chính sách này cho đổi lịch, booking cũ, thanh toán hoặc giải đấu. Mở khóa cho phép đặt mới trở lại.
 - Preserve migration đã áp dụng; schema change phải có revision Alembic mới được review. Không dùng `create_all` thay migration runtime, không reset DB hoặc xóa dữ liệu để làm test pass.
 
 ## 5. Build, run and verify
@@ -115,7 +124,7 @@ docker compose exec backend alembic current
 Invoke-RestMethod http://localhost:8000/api/health
 ```
 
-Entrypoint chạy migration, seed và Uvicorn. Giữ volume DB. Dùng `.env.example` làm mẫu, không overwrite `.env` đang sử dụng. Giữ shell script LF theo `.gitattributes` (`*.sh text eol=lf`). Không ghi cứng vị trí Docker Desktop/ổ đĩa vào source.
+Entrypoint chạy migration, seed và Uvicorn. Compose chờ DB healthy trước backend, backend healthy trước Nginx. Khi chạy QA, dùng project, volume, database, image và port riêng. Chỉ đổi tên project vẫn có thể dùng chung volume khai báo bằng name trong compose.yaml. Dùng override và kiểm tra bằng compose config trước khi chạy, không in secrets. Giữ volume DB. Dùng `.env.example` làm mẫu, không overwrite `.env` đang sử dụng. Giữ shell script LF theo `.gitattributes` (`*.sh text eol=lf`). Không ghi cứng vị trí Docker Desktop/ổ đĩa vào source.
 
 ### Backend regression (từ repo root)
 
@@ -127,7 +136,7 @@ if (-not (Test-Path .venv)) { py -m venv .venv }
 Pop-Location
 ```
 
-Chọn test node/file phù hợp nếu chỉ thay đổi một UC; chạy full regression trước gate khi đủ module. Snapshot có `tests/test_sprint1.py` và `tests/test_sprint2_integration.py`; kiểm file thực sự có trước khi gọi. SQLite fixture trong `conftest.py` không chứng minh PostgreSQL constraint, migration hoặc concurrency.
+Chọn test node/file phù hợp nếu chỉ thay đổi một UC; chạy full regression trước gate khi đủ module. Chạy cả tests Sprint 1, 2, fullstack, knockout, acceptance và refinement. SQLite fixture trong `conftest.py` không chứng minh PostgreSQL constraint, migration hoặc concurrency.
 
 ### Frontend build (từ repo root)
 
@@ -140,6 +149,12 @@ Pop-Location
 
 Không push lockfile/dependency churn không liên quan. Kiểm thử browser theo `docs/DEMO_AND_QA.md` khi UI hoặc luồng end-to-end bị ảnh hưởng.
 
+### CI và QA
+
+- `.github/workflows/ci.yml` chạy cho PR và push vào main/develop. Kiểm tra cả ba job backend (pytest, SQLite Alembic), frontend (Node 22, TypeScript/Vite), postgres (PostgreSQL 16, migration, seed hai lần, SQL assertions và `python -m pytest -q integration/postgres.py` từ backend).
+- Integration dùng DATABASE_URL trỏ vào DB tạm đã seed tên `datsan_test` hoặc prefix `datsan_qa`. Chạy `psql -X -v ON_ERROR_STOP=1 -f docs/sdd/DB_VERIFICATION.sql` từ gốc với kết nối QA. Không dùng DB người dùng. Luồng 50 request, Compose/Nginx và A01–A18 cần evidence riêng.
+- Giữ RUN-001–008, mốc Final Acceptance cũ và RUN-009. Thêm run mới theo thứ tự. Đồng bộ cả Markdown và CSV của matrix, không ghi đè kết quả cũ.
+
 ### PostgreSQL concurrency — UC-007-AC-03 / TC-007-03
 
 - Đọc `docs/sdd/POSTGRES_VERIFICATION.md` và `docs/sdd/DB_VERIFICATION.sql`. Xác nhận DB PostgreSQL thật, Alembic revision, extension và constraint.
@@ -151,6 +166,7 @@ Không push lockfile/dependency churn không liên quan. Kiểm thử browser th
 ## 6. Git, security and evidence
 
 - Trước khi edit: xác minh branch/HEAD và working tree; tôn trọng thay đổi của người khác. Không tự checkout/rebase/reset/force-push/merge, không push lên GitHub hoặc tạo commit nếu chưa được yêu cầu.
+- Dùng nhánh theo nhiệm vụ từ origin/main đã fetch. Kiểm tra diff, stage tường minh và mở PR khi được phép. Xác minh SHA, checks và review trước merge. Không bypass protection hoặc review.
 - Repo chính thức và prototype có lịch sử riêng. Khi import, ghi nguồn thật và lý do; không tạo commit rỗng, backdate hoặc chia nội dung để giả đóng góp.
 - Format commit khi được yêu cầu: `feat(UC-014): schedule tournament matches`, `fix(UC-009): enforce approved reschedule policy`, `test(UC-007): verify overlapping slots`, `docs(UC-007): update acceptance criteria`, `chore(import): integrate reviewed source modules`. Chỉ commit thay đổi thực tế; dùng PR template hiện có, bổ sung ID/evidence.
 - Không chạy `docker compose down -v`, `docker volume rm`, lệnh DROP/TRUNCATE hoặc xóa/reset dữ liệu khi chưa có yêu cầu và xác nhận rõ môi trường, dữ liệu, mục đích. Không dùng destructive Git commands để bỏ thay đổi người dùng.

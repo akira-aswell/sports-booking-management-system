@@ -4,7 +4,7 @@
 - **Sprint 2:** Authentication, sports, courts, availability, bookings, simulated payments, notifications and service health.
 - **Sprint 3:** Teams, tournaments, fixtures, match scheduling, results, standings and dedicated Admin endpoints.
 
-Sprint 3 endpoints are not enabled in the Sprint 2 integration candidate. Refer to the running Swagger/OpenAPI documentation for currently available endpoints. API descriptions are specifications, not evidence of successful testing.
+The integrated demo serves all three sprints. Refer to the running Swagger/OpenAPI documentation for currently available endpoints. API descriptions are specifications, not evidence of successful testing.
 
 ## 1. General conventions
 
@@ -25,7 +25,8 @@ Sprint 3 endpoints are not enabled in the Sprint 2 integration candidate. Refer 
 | GET | `/sports` | Public | List active sports |
 | GET | `/sports/admin` | Admin | List sports including inactive entries |
 | POST | `/sports` | Admin | Add a sport |
-| PATCH | `/sports/{sport_id}` | Admin | Update a sport or its active flag |
+| PATCH | `/sports/{sport_id}` | Admin | Trim and update name (2–100 characters) or change active flag. Duplicate name returns 409 |
+| DELETE | `/sports/{sport_id}` | Admin | 204 unused only, 409 if a court or tournament references it |
 
 Example login request:
 
@@ -52,6 +53,8 @@ The login response includes an `access_token`, a `token_type` of `bearer`, and a
 | DELETE | `/courts/{court_id}/maintenance/{maintenance_id}` | Owning owner, Admin | Remove a maintenance window |
 | GET | `/courts/{court_id}/availability` | Public | Return slots for `date=YYYY-MM-DD`, optional `duration_minutes` |
 
+For locked sports, public search omits the court, detail remains informational and availability returns `sport_active=false`, a suspension note and no slots. New bookings return 409 until reactivation, including requests with a direct ID. Existing reservations, rescheduling and tournaments retain their rules.
+
 Availability responses include `court_id`, `date`, `duration_minutes`, and `slots`, where each slot includes its start/end times, availability flag, and an optional reason.
 
 ## 4. Booking lifecycle and demo payments
@@ -60,6 +63,7 @@ Availability responses include `court_id`, `date`, `duration_minutes`, and `slot
 | --- | --- | --- | --- |
 | GET | `/bookings?scope=mine` | Authenticated | Current user's bookings |
 | GET | `/bookings?scope=owner` | Owner, Admin | Bookings for owned courts (Admin: all) |
+| GET | `/bookings/owner-counts` | Owner, Admin | Total per tab before pagination within the same scope |
 | GET | `/bookings?scope=all` | Admin | All bookings |
 | POST | `/bookings` | Player, Admin | Create a `PENDING` reservation and reserve its slot |
 | GET | `/bookings/{booking_id}` | Player, owning owner, Admin | Booking details |
@@ -69,6 +73,8 @@ Availability responses include `court_id`, `date`, `duration_minutes`, and `slot
 | POST | `/bookings/{booking_id}/reschedule` | Booking player, Admin | Move eligible booking and request approval again |
 | POST | `/bookings/{booking_id}/payment-submit` | Booking player, Admin | Submit simulated transfer reference |
 | POST | `/bookings/{booking_id}/payment-confirm` | Owning owner, Admin | Mark simulated payment as verified |
+
+The owner UI starts with `?scope=owner&tab=PENDING&sort=start_asc&limit=20&offset=0`. Available tabs are PENDING, CONFIRMED, SUBMITTED (confirmed bookings with submitted payments), CANCELLED, REJECTED and ALL. Order by start_asc, start_desc, created_asc or created_desc before pagination. Unfiltered requests default to ALL, start_desc and up to 200 rows.
 
 Example create-booking body (choose a free future slot):
 
@@ -92,11 +98,7 @@ Example reschedule body:
 }
 ```
 
-Example **simulated** payment submission:
-
-```json
-{ "reference": "DEMO-TRANSFER-001" }
-```
+The booking response includes `payment_reference`, for example `CL-HD-NGUYENVANA-0125`. Only the booking parties and Admin can view it. The server generates the code at creation and preserves existing codes. Legacy blanks receive a stable ID-based fallback. POST payment-submit with no body or `{}`. An old client's reference cannot replace the stored value.
 
 **Payment status:** `UNPAID` → `SUBMITTED` → `PAID`; cancellation after a submitted/paid reference may result in `REFUND_REVIEW`. These states do not imply a real financial transaction.
 
@@ -129,7 +131,8 @@ Tournament formats: `ROUND_ROBIN` and `KNOCKOUT`. The knockout format requires a
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| GET | `/notifications` | Authenticated | Current user's notifications |
+| GET | `/notifications` | Authenticated | Latest 100 notifications for the recipient |
+| GET | `/notifications/unread-count` | Authenticated | Private unread total across all rows, e.g. `{"count": 102}` |
 | POST | `/notifications/{notification_id}/read` | Notification owner | Mark one notification read |
 | GET | `/admin/overview` | Admin | Basic system totals and demo paid amount |
 | GET | `/admin/users` | Admin | List users |
