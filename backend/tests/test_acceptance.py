@@ -6,7 +6,6 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import func, select
 
-from app.db.session import get_db
 from app.models import Booking, CourtAllocation, Notification, Payment
 
 from app.api import bookings
@@ -78,7 +77,7 @@ def test_off_grid_duration_and_inactive_sport(client, auth, court_payload, start
     assert Decimal(booked["total_amount"]) == Decimal("300000.00")
 
 
-def test_sport_lock_blocks_stale_checkout_without_writes(client, auth, court_payload, start):
+def test_sport_lock_blocks_stale_checkout_without_writes(client, db, auth, court_payload, start):
     """Revised OD-08, TC-006-05 and TC-007-07."""
     admin, player = auth("admin@tests.example.com"), auth("player@tests.example.com")
     cid = post(client, "/courts", auth(), court_payload, 201)["id"]
@@ -89,9 +88,8 @@ def test_sport_lock_blocks_stale_checkout_without_writes(client, auth, court_pay
     stale = {"court_id": cid, "start_at": free["start_at"], "end_at": free["end_at"]}
 
     def counts():
-        for db in client.app.dependency_overrides[get_db]():
-            return [db.scalar(select(func.count()).select_from(model))
-                    for model in (Booking, Payment, CourtAllocation, Notification)]
+        return [db.scalar(select(func.count()).select_from(model))
+                for model in (Booking, Payment, CourtAllocation, Notification)]
 
     before = counts()
     assert before == [1, 1, 1, 1]

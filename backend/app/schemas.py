@@ -187,9 +187,10 @@ class BookingOut(BaseModel):
     court_name: str
     player_name: str
     payment_status: str
+    payment_reference: str = Field(max_length=100)
 
 class PaymentSubmitIn(BaseModel):
-    reference: str = Field(min_length=3, max_length=100)
+    reference: str | None = Field(None, min_length=3, max_length=100, deprecated=True)
 
 class NotificationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

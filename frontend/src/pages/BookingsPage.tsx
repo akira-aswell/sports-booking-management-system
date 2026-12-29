@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, CreditCard, RefreshCcw, ShieldCheck, XCircle } from 'lucide-react'
+import { CalendarDays, Copy, CreditCard, RefreshCcw, ShieldCheck, XCircle } from 'lucide-react'
 import { bookingStatus, dateVietnam, localVietnamInput, money, paymentStatus, request, toVietnamISO } from '../api'
 import { useAuth } from '../auth'
 import type { Booking } from '../types'
@@ -11,7 +11,15 @@ export function BookingCard({ booking: b, role = 'player', afterChange }: { book
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string|null>(null)
   const [edit, setEdit] = useState(false)
-  const [reference, setReference] = useState('')
+  const [copyMessage, setCopyMessage] = useState('')
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(b.payment_reference)
+      setCopyMessage('Đã sao chép mã')
+    } catch {
+      setCopyMessage('Hãy chọn mã và sao chép thủ công.')
+    }
+  }
   const [start, setStart] = useState(localVietnamInput(b.start_at))
   const [end, setEnd] = useState(localVietnamInput(b.end_at))
   async function action(name: string, body?: object) {
@@ -27,13 +35,20 @@ export function BookingCard({ booking: b, role = 'player', afterChange }: { book
       <span className={`status-tag ${b.status==='CONFIRMED'?'on':'off'}`}>{bookingStatus(b.status)}</span></div>
     <div className="booking-card-metrics"><span><CalendarDays size={15}/>{dateVietnam(b.start_at)} – {new Date(b.end_at).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}</span><strong>{money(b.total_amount)}</strong></div>
     <p className="payment-label"><CreditCard size={14}/>{paymentStatus(b.payment_status)} · Thanh toán mô phỏng, không chuyển tiền thật</p>
+    {b.payment_reference && <div className="transfer-reference">
+      <span>Mã chuyển khoản</span>
+      <code>{b.payment_reference}</code>
+      <button type="button" className="btn btn-outline btn-small" onClick={copyReference}><Copy size={14}/>Sao chép</button>
+      <small role="status">{copyMessage}</small>
+    </div>}
     {b.note&&<p className="booking-note">Ghi chú: {b.note}</p>}
     <ErrorNotice message={error}/>
     <div className="action-row">
       {role==='owner'&&b.status==='PENDING'&&<><button className="btn btn-primary btn-small" disabled={busy} onClick={()=>action('approve')}><ShieldCheck size={14}/>Duyệt</button><button className="btn btn-outline btn-small" disabled={busy} onClick={()=>action('reject')}><XCircle size={14}/>Từ chối</button></>}
       {role==='owner'&&b.status==='CONFIRMED'&&b.payment_status==='SUBMITTED'&&<button className="btn btn-primary btn-small" disabled={busy} onClick={()=>action('payment-confirm')}>Xác nhận đã nhận tiền (demo)</button>}
       {role==='player'&&canAct&&b.payment_status==='UNPAID'&&<button className="btn btn-outline btn-small" disabled={busy} onClick={()=>setEdit(!edit)}><RefreshCcw size={14}/>Đổi lịch</button>}
-      {role==='player'&&b.status==='CONFIRMED'&&['UNPAID','SUBMITTED'].includes(b.payment_status)&&<form onSubmit={(e:FormEvent)=>{e.preventDefault();action('payment-submit',{reference})}} className="action-row"><input aria-label="Mã chuyển khoản demo" value={reference} required minLength={3} placeholder="Mã chuyển khoản demo" onChange={e=>setReference(e.target.value)} /><button className="btn btn-primary btn-small" disabled={busy}>Gửi xác nhận demo</button></form>}
+      {role==='player' && b.status==='CONFIRMED' && b.payment_status==='UNPAID' &&
+        <button className="btn btn-primary btn-small" disabled={busy} onClick={()=>action('payment-submit')}>Gửi xác nhận mô phỏng</button>}
       {canAct&&<button className="btn btn-ghost btn-small" disabled={busy} onClick={()=>action('cancel')}><XCircle size={14}/>Hủy đơn</button>}
     </div>
     {edit&&<form className="edit-booking-grid" onSubmit={(e:FormEvent)=>{e.preventDefault();action('reschedule',{start_at:toVietnamISO(start),end_at:toVietnamISO(end)})}}>

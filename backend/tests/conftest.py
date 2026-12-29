@@ -53,3 +53,8 @@ def court_payload():
         "district": "Hai Bà Trưng", "description": "Sân thử nghiệm", "price_per_hour": "200000.00",
         "min_duration_minutes": 60, "buffer_minutes": 0,
     }
+
+
+@pytest.fixture
+def db(client):
+    yield from client.app.dependency_overrides[get_db]()

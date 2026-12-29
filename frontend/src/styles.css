@@ -8,3 +8,7 @@
 @media(max-width:1050px){.tournament-grid{grid-template-columns:repeat(2,1fr)}.nav-links{gap:11px}.nav-links a{font-size:10px}}
 @media(max-width:780px){.dashboard-columns,.tournament-columns{grid-template-columns:1fr}.tournament-grid,.match-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.tournament-summary{grid-template-columns:1fr}.edit-booking-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.stats-grid{grid-template-columns:1fr 1fr}.booking-card-metrics{align-items:flex-start;flex-direction:column}.schedule-fields{grid-template-columns:1fr}.schedule-fields .field:first-child{grid-column:auto}.tournament-card{padding:18px}}
+
+.transfer-reference { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; font-size:14px }
+.transfer-reference code { overflow-wrap:anywhere; user-select:all; font-weight:700; padding:6px 9px; background:#edf7f4; color:#145544; border-radius:6px }
+.transfer-reference small { color:#275c50 }
