@@ -6,7 +6,7 @@ Draft targets; distinguish existing mechanisms from verified results.
 |---|---|---|---|
 | NFR-01 | Integrity | One successful creation from 50 valid simultaneous requests for one previously free slot; no overlapping active allocation | PostgreSQL script and SQL checks |
 | NFR-02 | Authorization | Unauthenticated protected requests denied; wrong-role and wrong-owner mutation denied; notifications private | Negative API tests |
-| NFR-03 | Reproducibility | Fresh clone of submission repo starts using documented Compose procedure and correct migration | Clean-build log and smoke test |
+| NFR-03 | Reproducibility | Fresh clone starts via Compose. Nginx starts after migration, seeding and a successful backend /api/health check | Clean-build log and smoke test |
 | NFR-04 | Maintainability | Every in-scope AC maps to a test; changes link UC/AC and reviewer | Traceability review |
 | NFR-05 | Data security | No real secrets or production/customer data committed; demo credentials local only | Git review; environment check |
 | NFR-06 | Usability | Player can find a court and submit booking; owner can review; UI reports conflicts without silent failure | Browser acceptance test |
