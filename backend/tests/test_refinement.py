@@ -135,3 +135,23 @@ def test_distinct_decisions_and_notifications(client, db, auth, order, action):
     event = db.scalar(select(Notification).order_by(Notification.id.desc()))
     assert event.user_id == target and event.title == title
     assert client.post(path + action, headers=owner).status_code == 409
+
+
+def test_private_unread_total_beyond_list_cap(client, db, auth):
+    owner = auth()
+    other = auth("owner2@tests.example.com")
+    uid = client.get("/api/auth/me", headers=owner).json()["id"]
+    db.add_all(Notification(user_id=uid, title="Test", message=str(i)) for i in range(102))
+    db.commit()
+    path = "/api/notifications"
+    count = path + "/unread-count"
+    assert client.get(count).status_code == 401
+    assert client.get(count, headers=owner).json() == {"count": 102}
+    assert client.get(count, headers=other).json() == {"count": 0}
+    rows = client.get(path, headers=owner).json()
+    assert len(rows) == 100
+    mark = f"{path}/{rows[0]['id']}/read"
+    assert client.post(mark, headers=other).status_code == 404
+    for _ in range(2):
+        assert client.post(mark, headers=owner).json()["read"]
+        assert client.get(count, headers=owner).json() == {"count": 101}

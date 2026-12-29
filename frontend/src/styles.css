@@ -16,3 +16,9 @@
 .booking-filters { display:flex; align-items:flex-end; flex-wrap:wrap; justify-content:space-between; gap:16px; margin-bottom:22px }
 .booking-filters .field { min-width:min(235px, 100%) }
 .booking-card .status-tag { white-space:normal; height:auto; line-height:1.4 }
+
+.unread-badge { background:#c91e38; color:white; font-size:11px; font-weight:700; border-radius:20px; min-width:19px; line-height:19px; text-align:center; padding:0 5px }
+.mobile-bell { display:none }
+@media (max-width: 780px) {
+  .mobile-bell { display:flex; align-items:center; gap:4px; margin-left:auto; color:#183b4a }
+}
