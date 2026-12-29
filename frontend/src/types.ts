@@ -8,7 +8,7 @@ export interface Maintenance { id:number; start_at:string; end_at:string; reason
 export interface CourtDetail extends Court { operating_hours:OperatingHour[]; maintenance_windows:Maintenance[] }
 export interface CourtList { items:Court[]; total:number }
 export interface Slot { start_at:string; end_at:string; available:boolean; reason:string|null }
-export interface Availability { court_id:number; date:string; duration_minutes:number; note:string; slots:Slot[] }
+export interface Availability { sport_active:boolean; court_id:number; date:string; duration_minutes:number; note:string; slots:Slot[] }
 export type CourtInput = Pick<Court,'name'|'sport_id'|'address'|'district'|'description'|'price_per_hour'|'min_duration_minutes'|'buffer_minutes'|'active'>
 export type BookingStatus = 'PENDING'|'CONFIRMED'|'CANCELLED'|'REJECTED'
 export interface Booking { id:number; court_id:number; player_id:number; start_at:string; end_at:string; status:BookingStatus; total_amount:string; note:string; created_at:string; court_name:string; player_name:string; payment_status:string }

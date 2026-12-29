@@ -35,7 +35,7 @@ export function CourtPage() {
     return () => { current = false }
   }, [id])
   useEffect(() => {
-    if (!court || court.id !== Number(id)) return
+    if (!court?.sport.active || court.id !== Number(id)) return
     let current = true
     setChosen(null);setSlotLoading(true);setAvailability(null);setError(null)
     request<Availability>(`/courts/${id}/availability?date=${date}&duration_minutes=${duration}`)
@@ -51,7 +51,7 @@ export function CourtPage() {
   }, [id, date, duration])
 
   async function book() {
-    if (!chosen || !court || !token) return
+    if (!chosen || !court?.sport.active || !token) return
     setBookingBusy(true);setBookingError(null);setBooked(null)
     try {
       const data = await request<{id:number}>('/bookings', {method:'POST',body:JSON.stringify({...chosen,court_id:court.id,note})}, token)
@@ -76,7 +76,9 @@ export function CourtPage() {
       <div className="surface"><h2>Giờ mở cửa hàng tuần</h2><div className="hour-list">{weekdays.map((day, i) => { const h = court.operating_hours.find(item => item.weekday === i); return <div key={day}><span>{day}</span><strong>{h ? `${h.open_time.slice(0, 5)} – ${h.close_time.slice(0, 5)}` : 'Đóng cửa'}</strong></div> })}</div></div>
       {court.maintenance_windows.length > 0 && <div className="surface"><h2><Wrench size={19}/> Lịch bảo trì</h2>{court.maintenance_windows.map(m => <div className="maintenance-line" key={m.id}>{dateVietnam(m.start_at)} – {dateVietnam(m.end_at)} · {m.reason}</div>)}</div>}
     </div>
-    <aside className="surface slot-panel"><div className="slot-title"><CalendarDays size={21}/><h2>Tra cứu khung giờ</h2></div><div className="beta-alert"><Info size={16}/><span>Khung giờ có kiểm tra đơn đã giữ chỗ, lịch thi đấu và bảo trì. Đơn mới sẽ chờ chủ sân duyệt.</span></div>
+    {!court.sport.active || availability?.sport_active === false
+      ? <aside className="surface slot-panel"><ErrorNotice message={availability?.note && !availability.sport_active ? availability.note : 'Môn thể thao này đang tạm ngừng hoạt động.'}/></aside>
+      : <aside className="surface slot-panel"><div className="slot-title"><CalendarDays size={21}/><h2>Tra cứu khung giờ</h2></div><div className="beta-alert"><Info size={16}/><span>Khung giờ có kiểm tra đơn đã giữ chỗ, lịch thi đấu và bảo trì. Đơn mới sẽ chờ chủ sân duyệt.</span></div>
       <label className="field"><span>Ngày muốn chơi</span><input type="date" value={date} min={new Date(Date.now() + 7*3600_000).toISOString().slice(0,10)} onChange={e => setDate(e.target.value)} /></label>
       <label className="field"><span>Thời lượng</span><select value={duration} onChange={e => setDuration(Number(e.target.value))}>{[30,60,90,120,150,180,210,240].filter(v => v>=court.min_duration_minutes).map(v => <option key={v} value={v}>{v} phút</option>)}</select></label>
       <ErrorNotice message={bookingError}/>
@@ -85,6 +87,6 @@ export function CourtPage() {
       {chosen&&<div className="booking-checkout"><h3>Khung giờ đã chọn</h3><p>{shortTime(chosen.start_at)} – {shortTime(chosen.end_at)} · <strong>{money(Number(court.price_per_hour)*duration/60)}</strong></p><label className="field"><span>Ghi chú (không bắt buộc)</span><input value={note} maxLength={500} onChange={e=>setNote(e.target.value)} placeholder="Ghi chú cho chủ sân..." /></label>{user?.role==='PLAYER'||user?.role==='ADMIN'?<button disabled={bookingBusy} onClick={book} className="btn btn-primary full-btn">{bookingBusy?'Đang gửi...':'Xác nhận đặt sân — chờ duyệt'}</button>:<Link className="btn btn-primary full-btn" to="/login">Đăng nhập bằng tài khoản người chơi</Link>}</div>}
       {booked&&<div className="success-notice"><ShieldCheck size={16}/>Đã tạo đơn #{booked} thành công. <Link to="/bookings">Xem đơn của tôi</Link></div>}
       <div className="sprint-locked"><ShieldCheck size={18}/><span>Hệ thống ngăn đặt trùng lịch. Thanh toán tại đây chỉ là mô phỏng.</span></div>
-    </aside></div>
+    </aside>}</div>
   </div>
 }

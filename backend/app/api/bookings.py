@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.security import get_current_user, require_roles
 from app.db.session import get_db
-from app.models import Booking, Payment, CourtAllocation, Court, User, UserRole
+from app.models import Booking, Payment, CourtAllocation, Court, Sport, User, UserRole
 from app.schemas import BookingIn, BookingOut, RescheduleIn, PaymentSubmitIn
-from app.api.courts import court_stmt
+from app.api.courts import SPORT_SUSPENDED
 from app.services.scheduling import check_interval, fee, notify, conflict_from_db, utc, lock_court
 
 router = APIRouter(prefix='/bookings', tags=['Bookings'])
@@ -58,10 +58,14 @@ def list_bookings(scope: str = Query('mine', pattern='^(mine|owner|all)$'), db: 
 
 @router.post('', response_model=BookingOut, status_code=201)
 def create_booking(body:BookingIn, db:Session=Depends(get_db), user:User=Depends(require_roles(UserRole.PLAYER, UserRole.ADMIN))):
-    court = db.scalar(court_stmt().where(Court.id == body.court_id))
+    lock_court(db, body.court_id)
+    court = db.get(Court, body.court_id)
     if not court:
         raise HTTPException(404, 'Không tìm thấy sân')
-    lock_court(db,court.id)
+    # Serialize creation with an admin lock, without blocking bookings on other courts.
+    sport = db.scalar(select(Sport).where(Sport.id == court.sport_id).with_for_update(read=True))
+    if not sport or not sport.active:
+        raise HTTPException(409, SPORT_SUSPENDED)
     start,end = check_interval(db,court,body.start_at,body.end_at)
     cost=fee(court,start,end)
     try:

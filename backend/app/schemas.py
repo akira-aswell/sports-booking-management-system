@@ -155,6 +155,7 @@ class SlotOut(BaseModel):
 
 
 class AvailabilityOut(BaseModel):
+    sport_active: bool = True
     court_id: int
     date: date
     duration_minutes: int

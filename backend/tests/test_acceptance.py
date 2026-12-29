@@ -4,6 +4,10 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
+from sqlalchemy import func, select
+
+from app.db.session import get_db
+from app.models import Booking, CourtAllocation, Notification, Payment
 
 from app.api import bookings
 from app.services import scheduling
@@ -58,6 +62,11 @@ def test_off_grid_duration_and_inactive_sport(client, auth, court_payload, start
     assert client.get("/api/courts").json()["total"] == 0
     assert 1 not in [s["id"] for s in client.get("/api/sports").json()]
     assert client.get(path).status_code == 200
+    assert client.get(path).json()["sport"]["active"] is False
+    suspended = client.get(path + "/availability", params={"date": str(start.date())})
+    assert suspended.status_code == 200 and suspended.json()["slots"] == []
+    assert suspended.json()["sport_active"] is False
+    assert client.patch("/api/sports/1", headers=admin, json={"active": True}).status_code == 200
     slots = client.get(path + "/availability", params={"date": str(start.date())}).json()["slots"]
     assert [s["start_at"][11:16] for s in slots[:2]] == ["06:15", "06:45"]
     off_grid = start + timedelta(minutes=2)
@@ -67,6 +76,33 @@ def test_off_grid_duration_and_inactive_sport(client, auth, court_payload, start
     assert client.get("/api/bookings", headers=player).json() == []
     booked = post(client, "/bookings", player, data, 201)
     assert Decimal(booked["total_amount"]) == Decimal("300000.00")
+
+
+def test_sport_lock_blocks_stale_checkout_without_writes(client, auth, court_payload, start):
+    """Revised OD-08, TC-006-05 and TC-007-07."""
+    admin, player = auth("admin@tests.example.com"), auth("player@tests.example.com")
+    cid = post(client, "/courts", auth(), court_payload, 201)["id"]
+    old = post(client, "/bookings", player, {"court_id": cid, **interval(start)}, 201)
+    path = f"/api/courts/{cid}/availability"
+    slots = client.get(path, params={"date": str(start.date())}).json()["slots"]
+    free = next(s for s in slots if s["available"])
+    stale = {"court_id": cid, "start_at": free["start_at"], "end_at": free["end_at"]}
+
+    def counts():
+        for db in client.app.dependency_overrides[get_db]():
+            return [db.scalar(select(func.count()).select_from(model))
+                    for model in (Booking, Payment, CourtAllocation, Notification)]
+
+    before = counts()
+    assert before == [1, 1, 1, 1]
+    assert client.patch("/api/sports/1", headers=admin, json={"active": False}).status_code == 200
+    for actor in (player, admin):
+        assert "tạm ngừng" in post(client, "/bookings", actor, stale, 409)["detail"]
+    assert counts() == before
+    assert client.get("/api/bookings", headers=player).json() == [old]
+    assert client.patch("/api/sports/1", headers=admin, json={"active": True}).status_code == 200
+    post(client, "/bookings", player, stale, 201)
+    assert counts() == [2, 2, 2, 2]
 
 
 def test_pending_after_start_and_failed_move(client, auth, court_payload, start, monkeypatch):
